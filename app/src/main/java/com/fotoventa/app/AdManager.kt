@@ -30,7 +30,9 @@ class AdManager(private val context: Context) {
     }
 
     fun loadBanner(adView: AdView) {
-        adView.adUnitId = TEST_BANNER_ID
+        // El ID ya viene en el layout (activity_main.xml). AdMob no permite
+        // asignar el Ad Unit ID dos veces al mismo AdView: eso crasheaba la
+        // app al arrancar (IllegalStateException en onCreate).
         adView.loadAd(AdRequest.Builder().build())
     }
 
