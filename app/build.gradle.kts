@@ -62,4 +62,7 @@ dependencies {
 
     // Play Billing (compra única fotoventa_premium_299)
     implementation("com.android.billingclient:billing-ktx:7.0.0")
+
+    // Guava: CameraX usa ListenableFuture y el compilador la necesita en el classpath.
+    implementation("com.google.guava:guava:32.1.2-android")
 }
