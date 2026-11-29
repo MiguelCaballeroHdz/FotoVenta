@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de FotoVenta: camara blanca sobre fondo verde (colorPrimary #1B5E20).
+     El Manifest referencia @mipmap/ic_launcher y no existia ninguna carpeta
+     mipmap, por eso fallaba el build en :app:processDebugResources.
+     minSdk 26: el icono adaptativo cubre todos los dispositivos soportados. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M30,50 h12 v-6 h24 v6 h12 a6,6 0 0 1 6,6 v22 a6,6 0 0 1 -6,6 h-48 a6,6 0 0 1 -6,-6 v-22 a6,6 0 0 1 6,-6 Z M42,64 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,64 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+</vector>
