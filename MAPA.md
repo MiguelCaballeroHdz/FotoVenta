@@ -151,8 +151,11 @@ Formato de cada reporte:
   archivos de código del PR #1 (solo el MAPA se traslapa; este MAPA
   parte del texto del PR #1 para que al fusionarse aquel, el diff
   quede limpio). Rama `segundo-agente/ocr-robusto-2026-12-11`, un
-  commit por cambio lógico, candado puesto al empezar y retirado al
-  cerrar, tarjetas de aprobación disparadas en stack. (1) Extracción
+  commit por cambio lógico. Nota honesta de proceso: las tarjetas se
+  dispararon en stack como pidió Miguel y dos empujes a la misma rama
+  chocaron entre sí (el cierre del MAPA entró primero; el candado y el
+  código se re-empujaron después, ya verificados contra la rama). Al
+  cerrar no queda candado vigente. (1) Extracción
   de campos OCR movida a lógica pura y probable: WhatsApp (10 dígitos,
   agrupado o con prefijo +52) y kilometraje se detectan primero y ya
   no se confunden con precio; precio solo con señal clara ($, etiqueta
