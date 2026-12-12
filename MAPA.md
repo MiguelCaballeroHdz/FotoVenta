@@ -1,5 +1,7 @@
 # MAPA — FotoVenta
 
+> EN CURSO: paquete seguro FotoVenta — segundo agente — 2026-12-11
+
 ## Qué es
 
 App Android (Kotlin) que convierte 3 fotos en un anuncio para vender un
