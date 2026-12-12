@@ -1,7 +1,5 @@
 # MAPA — FotoVenta
 
-EN CURSO: preparación app firmada — segundo agente — 2026-12-11
-
 ## Qué es
 
 App Android (Kotlin) que convierte 3 fotos en un anuncio para vender un
@@ -45,21 +43,30 @@ los demás proyectos.
   guardado síncrono, y errores de ads/compra/compartir ya no
   silenciosos ni con crash. Pruebas escritas pero **sin correr**
   (ver reporte); nada probado en PC/POCO.
+- Preparación de app firmada (2026-12-11, segundo agente) en la rama
+  `segundo-agente/app-firmada-2026-12-11`, PR abierto y **sin
+  fusionar**, cuarta en la fila tras los PR #1, #2 y #3: firma de
+  release opcional y local (solo si Miguel crea su
+  `keystore.properties`, ignorado por git), plantilla sin secretos,
+  `.gitignore` reforzado y guía `FIRMA.md` paso a paso. **No se generó
+  ninguna llave** ni se armó versión firmada; faltan las decisiones de
+  firma de Miguel (abajo).
 - Sesiones semanales: sábados 11:00.
 
 ## Siguiente paso
 
-Miguel revisa el PR #1 (paquete seguro) y decide: continuar / esperar /
-revisarlo antes de fusionar; el PR de robustez OCR va **después** del
-PR #1 en la fila de fusión (sus pruebas usan la dependencia que agrega
-el PR #1) y el PR de errores y límite diario va **tercero**, tras
-ambos, por la misma razón. En la sesión del sábado 11:00 con la
-checklist: correr las pruebas automáticas y el build en PC (verificar el
-ícono nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
+Miguel fusiona en orden los PR #1, #2 y #3 (pruebas/build en PC entre
+cada uno, flujo en el POCO) y el PR de preparación de app firmada va
+**cuarto** en la fila. En la sesión del sábado 11:00 con la checklist:
+correr las pruebas automáticas y el build en PC (verificar el ícono
+nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
 texto manual → anuncio, revisando que el año salga en el título; flujo
 completo 3 fotos con OCR de hoja impresa y manuscrita; compartir por
 WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
-1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
+1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C. Además,
+Miguel decide la firma con la lista numerada de abajo; con eso se
+genera la llave en su PC siguiendo `FIRMA.md` y se arma la primera
+versión firmada para probarla en el POCO.
 
 ## Pendientes de Miguel
 
@@ -67,6 +74,38 @@ WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 - Decisión **"Tomar o Subir" foto** (la cámara de la app saca peores fotos
   que la del POCO): las opciones están en la checklist; la opción B toca
   SPEC-01 y **no se toca sin su decisión**.
+
+- **Decisiones de firma y reparto** (solo Miguel; recomendación del
+  segundo agente entre paréntesis, detalle en `FIRMA.md`):
+  1. Canal: ¿Play Store o reparto directo del APK? (Play Store, con
+     prueba interna primero: el mapa y PLAN.md ya apuntan ahí, y
+     Premium/AdMob reales dependen de Play. Directo = instalación
+     manual con avisos de Android y compra sin funcionar como en Play.)
+  2. Si es Play: ¿inscribirse en Play App Signing? (Sí: Google guarda
+     la llave de la app y la de subida se puede restablecer si se
+     pierde. Sin eso, perder la llave = no poder actualizar la app.)
+  3. ¿Identificador definitivo `com.fotoventa.app` y nombre FotoVenta?
+     (Queda fijo para siempre al publicar en Play; confirmarlo antes
+     de la primera subida.)
+  4. Versión de salida: hoy `0.1.0` código 1. (Prueba interna con esa;
+     primera pública `1.0.0` subiendo el código en cada subida.)
+  5. Datos del certificado y alias: nombre/organización, ciudad,
+     estado, país y nombre del alias. (Datos mínimos y verdaderos; el
+     certificado se puede ver en la app repartida. Nada de datos
+     personales de más.)
+  6. Vigencia de la llave. (30 años; Play exige certificado vigente
+     más allá de 2033.)
+  7. Contraseñas de almacén y de llave: distintas, fuertes y guardadas
+     en su gestor de contraseñas. Nunca por chat ni en el repo.
+  8. Dónde vive la llave y su respaldo: fuera del repo, al menos dos
+     copias en lugares distintos, y quién más puede acceder.
+  9. ¿Ofuscar la versión de release? Hoy está apagado. (Apagado para
+     la primera prueba interna; encenderlo y probarlo en el POCO antes
+     de publicar, en slice aparte.)
+  10. Relacionados de reparto, fuera de este slice: cuenta de Play
+      Console, IDs reales de AdMob, producto de Play Billing y revisar
+      el requisito vigente de nivel de API destino de Play (hoy API
+      34; puede tocar subirlo con prueba en el POCO).
 
 ## Reglas propias del proyecto
 
@@ -250,6 +289,52 @@ Formato de cada reporte:
   falta el jar del wrapper de Gradle); nada está probado en la PC
   ni en el POCO de Miguel. El límite real, el interstitial y la
   compra se confirman recién con build + POCO.
+
+### 2026-12-11 — segundo agente (preparación app firmada)
+- Hecho: preparación segura de la aplicación firmada para repartir,
+  elegida por Miguel, cuarta en la fila de fusión tras los PR #1, #2
+  y #3, en la rama `segundo-agente/app-firmada-2026-12-11`, un commit
+  por cambio lógico y candado puesto al empezar y retirado al cerrar.
+  Este MAPA parte del texto del PR #3 para diff limpio al fusionar en
+  orden. Ya existía: build de release sin firma y sin ofuscar,
+  identificador `com.fotoventa.app`, versión `0.1.0` código 1, y
+  `.gitignore` que ya cubría llaves `*.jks`/`*.keystore`,
+  `local.properties` y salidas `*.apk`/`*.aab`. Se agregó: (1) firma
+  de release opcional y local en la configuración de build — solo se
+  activa si Miguel crea `keystore.properties` completo con la llave
+  presente; sin ese archivo el build de depuración no cambia y
+  release queda sin firmar; (2) plantilla
+  `keystore.properties.example` sin secretos y `.gitignore` reforzado
+  con `keystore.properties` y `*.p12`; (3) guía `FIRMA.md` paso a paso
+  para generar la llave en la PC de Miguel, respaldarla, armar el
+  `.aab`/`.apk` firmado y verificar la firma, enlazada desde el
+  README; (4) lista numerada de decisiones de firma en «Pendientes de
+  Miguel». **No se generó ni se subió ninguna llave, contraseña ni
+  secreto**; no se cambió identificador, versión, ofuscación ni
+  canal; no se tocó SPEC-01, SPEC-05 ni la decisión Tomar/Subir.
+  Traslape con el PR #1: ambos tocan la configuración de build del
+  módulo app, en zonas distintas (aquel agrega la dependencia de
+  pruebas al final; este, la firma al principio), sin conflicto
+  esperado al fusionar en orden.
+- Verificado (y cómo): lectura completa de MAPA-GENERAL.md y de este
+  MAPA en main y en las ramas de los PR #1, #2 y #3, más los tres PR
+  y sus archivos, specs, README, RULES, PLAN, ESTADO y configuración
+  de build reales, antes de tocar nada (sin candado ajeno; sin notas
+  de revisión todavía); chequeo estático de llaves/paréntesis en la
+  configuración de build modificada y revisión de que ningún archivo
+  del cambio contiene secretos ni rutas personales.
+- Pendiente: las decisiones de firma numeradas de arriba (solo
+  Miguel); con eso, generar la llave en su PC siguiendo `FIRMA.md`,
+  crear su `keystore.properties` local, armar la primera versión
+  firmada y probarla instalada en el POCO; fusionar en orden los PR
+  #1, #2, #3 y este; prueba de campo del flujo de 3 fotos y decisión
+  Tomar/Subir, ambas sin tocar.
+- No probado: **no se armó ninguna versión firmada** y el build no se
+  corrió en la VM del segundo agente (sin Java ni SDK de Android ahí,
+  y al repo le falta el jar del wrapper de Gradle); nada está probado
+  en la PC ni en el POCO de Miguel. Que la firma opcional no rompa el
+  build de depuración y que el `.aab`/`.apk` salga firmado se
+  confirma recién en su PC.
 
 ## Notas de revisión
 
