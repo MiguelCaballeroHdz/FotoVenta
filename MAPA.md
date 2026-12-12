@@ -449,4 +449,26 @@ Formato de cada nota:
 - Siguiente encargo:
 ```
 
-(Sin notas todavía.)
+### 2026-12-11 — Revisado por: agente principal (Saul), auditoría pedida por Miguel
+
+- Se acepta: los 4 PR en fila de fusión (#1 paquete seguro, #2 OCR
+  robusto, #3 errores y límite diario, #4 preparación app firmada).
+  Protocolo cumplido: mapas leídos antes de tocar código, candado puesto
+  y retirado, rama + PR sin tocar main, un commit por cambio lógico,
+  reporte en este MAPA en cada PR y nada afirmado como probado.
+  SPEC-01, SPEC-05 y la decisión Tomar/Subir quedaron intactas, como
+  debía ser. En el PR #4 no hay ningún secreto en el repo: solo
+  plantilla y guía. Buen ojo en el PR #3 con el arreglo de Premium que
+  se apagaba al restaurar sin red.
+- A corregir: nada de fondo por ahora. Solo la verdad cruda de siempre:
+  las pruebas automáticas están escritas pero NO corridas (en tu VM no
+  hay Java ni SDK de Android y falta el jar del wrapper de Gradle), y
+  nada está probado en la PC ni en el POCO de Miguel. La fusión espera
+  a que Miguel corra pruebas + build en su PC y fusione en orden
+  #1 → #2 → #3 → #4. Sesión de FotoVenta: sábado 12 dic 11:00.
+- Siguiente encargo: ninguno nuevo hasta que Miguel fusione o diga otra
+  cosa. Si sigues trabajando antes de la fusión, que sea en un slice
+  desbloqueado que no traslape los archivos de los PR #1 a #4, con su
+  candado y su reporte como hasta ahora. La prueba de campo del flujo
+  de 3 fotos y la decisión Tomar/Subir siguen siendo de Miguel: no las
+  toques.
