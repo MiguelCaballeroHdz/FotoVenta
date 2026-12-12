@@ -49,24 +49,118 @@ los demás proyectos.
   release opcional y local (solo si Miguel crea su
   `keystore.properties`, ignorado por git), plantilla sin secretos,
   `.gitignore` reforzado y guía `FIRMA.md` paso a paso. **No se generó
-  ninguna llave** ni se armó versión firmada; faltan las decisiones de
-  firma de Miguel (abajo).
+  ninguna llave** ni se armó versión firmada. Miguel ya aceptó las
+  recomendaciones de firma (ver reporte consolidado); solo faltan tres
+  datos suyos: identidad definitiva, ciudad/estado del certificado y
+  dónde respalda la llave.
+- **EN PAUSA (2026-12-11):** Miguel pidió parar aquí y revisar el
+  avance desde GitHub. No se empieza ningún slice nuevo hasta que él
+  revise y decida. Fila de fusión: PR #1, #2, #3 y #4, todos abiertos
+  y sin fusionar.
 - Sesiones semanales: sábados 11:00.
 
 ## Siguiente paso
 
-Miguel fusiona en orden los PR #1, #2 y #3 (pruebas/build en PC entre
-cada uno, flujo en el POCO) y el PR de preparación de app firmada va
-**cuarto** en la fila. En la sesión del sábado 11:00 con la checklist:
-correr las pruebas automáticas y el build en PC (verificar el ícono
-nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
-texto manual → anuncio, revisando que el año salga en el título; flujo
-completo 3 fotos con OCR de hoja impresa y manuscrita; compartir por
-WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
-1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C. Además,
-Miguel decide la firma con la lista numerada de abajo; con eso se
-genera la llave en su PC siguiendo `FIRMA.md` y se arma la primera
-versión firmada para probarla en el POCO.
+**Pausa hasta la revisión de Miguel.** Él revisa este reporte
+consolidado en GitHub y decide. Después, en su sesión del sábado
+2026-12-12: fusionar en orden los PR #1, #2, #3 y #4, con
+pruebas/build en su PC entre cada uno y el flujo en su POCO (año en
+el título, flujo completo de 3 fotos con OCR, compartir por
+WhatsApp, llegar al 4.º anuncio para ver el límite). Reportar:
+pruebas pasaron/fallaron, build pasó/falló, flujo sí/no, OCR sí/no,
+WhatsApp sí/no y decisión Tomar/Subir. Con sus tres datos de firma
+pendientes, generar la llave en su PC siguiendo `FIRMA.md` y armar
+la primera versión firmada para probarla instalada en el POCO. Sin
+su OK no se empieza trabajo nuevo.
+
+## Reporte consolidado — 2026-12-11 (pausa, para revisión de Miguel)
+
+### Hice esto (segundo agente, 2026-12-11)
+
+Cuatro slices en ramas aparte, ninguno directo a `main`, en esta
+fila de fusión (todos abiertos y **sin fusionar**):
+
+1. [PR #1 — Paquete seguro](https://github.com/MiguelCaballeroHdz/FotoVenta/pull/1):
+   el año sale en el título del anuncio (sin duplicarse), limpieza
+   automática de fotos propias de más de 7 días y las primeras
+   pruebas automáticas del proyecto.
+2. [PR #2 — Robustez de lectura de foto (OCR)](https://github.com/MiguelCaballeroHdz/FotoVenta/pull/2):
+   la extracción ya no confunde kilometraje, año o WhatsApp con el
+   precio; el texto corregido por Miguel manda sobre la lectura
+   original; la segunda hoja suma a la descripción sin borrar la
+   primera; una foto ilegible o salir a mitad de la lectura ya no
+   tumba la pantalla.
+3. [PR #3 — Errores y límite diario](https://github.com/MiguelCaballeroHdz/FotoVenta/pull/3):
+   el contador del límite diario ya no se pierde al cerrar la app ni
+   cuenta doble con doble toque; errores de anuncios, compra,
+   guardar y compartir ya avisan en vez de fallar en silencio;
+   restaurar la compra sin internet ya no apaga Premium.
+4. [PR #4 — Preparación de app firmada](https://github.com/MiguelCaballeroHdz/FotoVenta/pull/4):
+   firma de salida opcional y local (sin el archivo de llave de
+   Miguel, el build de siempre no cambia), plantilla sin secretos,
+   protección para que ninguna llave entre al repo y guía `FIRMA.md`
+   paso a paso. **No se generó ni se subió ninguna llave,
+   contraseña ni secreto.**
+
+Cada slice dejó su reporte fechado en «Reportes de sesión» de este
+MAPA, con hecho / verificado y cómo / pendiente / no probado.
+
+### Decisiones que Miguel ya tomó (2026-12-11)
+
+- Continuar con cada slice, en este orden, mientras él prueba.
+- Tarjetas de aprobación juntadas en stack, las más posibles del
+  tirón; empujes a la misma rama en serie (lección tras un choque
+  de empujes simultáneos en el PR #2).
+- **Aceptó las recomendaciones de firma:** Play Store con prueba
+  interna primero; inscribirse en Play App Signing; versión 0.1.0
+  para la prueba interna y 1.0.0 para la primera pública; llave con
+  vigencia de 30 años; contraseñas distintas y fuertes en su gestor
+  de contraseñas (nunca por chat ni en el repo); ofuscación apagada
+  en la prueba interna y encenderla, probada en el POCO, antes de
+  publicar.
+- Pausa aquí: revisar el avance desde GitHub antes de seguir.
+
+### Sigue esto
+
+1. Miguel revisa este reporte y los cuatro PR desde GitHub.
+2. Sábado 2026-12-12: pruebas/build en su PC y prueba en su POCO;
+   fusionar en orden PR #1 → #2 → #3 → #4 si todo pasa. Si algo
+   falla, se corrige en la misma rama del PR afectado.
+3. Con los tres datos de firma pendientes (abajo), generar la llave
+   en su PC según `FIRMA.md`, armar la primera versión firmada y
+   probarla instalada en el POCO.
+4. Decidir Tomar/Subir con el resultado de la prueba de campo.
+5. Sin OK de Miguel, no se empieza ningún slice nuevo.
+
+### Decisiones pendientes de Miguel
+
+1. **Identidad definitiva:** confirmar que el nombre queda
+   **FotoVenta** (con su identificador actual) para siempre al
+   publicar en Play. Propuesta: se queda.
+2. **Ciudad y estado para el certificado.** Propuesta ya aceptada
+   en lo demás: organización FotoVenta, alias `fotoventa`, país
+   México. Faltan solo ciudad y estado, que no constan y no se
+   inventan.
+3. **Dónde respalda la llave.** Propuesta: una copia en su PC fuera
+   de la carpeta del proyecto y otra en USB o disco que él guarde.
+   La llave y las contraseñas nunca van a GitHub ni a ningún chat.
+4. **Prueba de campo en el POCO** (flujo completo de 3 fotos) y
+   **decisión Tomar/Subir**, sin tocar hasta su palabra.
+5. Relacionados de reparto, fuera de estos slices: cuenta de Play
+   Console, IDs reales de anuncios, producto de compra en Play y
+   revisar el requisito vigente de nivel de API destino de Play.
+
+### NO probado (verdad cruda)
+
+- **Las pruebas automáticas no se corrieron del lado del segundo
+  agente:** en su VM no hay Java ni SDK de Android y al repo le
+  falta el jar del wrapper de Gradle. Se corren en la PC de Miguel.
+- **Nada de los PR #1 a #4 está probado en la PC ni en el POCO de
+  Miguel.** El año en el título, la lectura real con hoja impresa y
+  manuscrita, el límite al 4.º anuncio, la compra y la versión
+  firmada se confirman recién con su build y su POCO.
+- No se armó ninguna versión firmada todavía.
+- La prueba de campo del flujo de 3 fotos sigue pendiente.
 
 ## Pendientes de Miguel
 
@@ -75,8 +169,12 @@ versión firmada para probarla en el POCO.
   que la del POCO): las opciones están en la checklist; la opción B toca
   SPEC-01 y **no se toca sin su decisión**.
 
-- **Decisiones de firma y reparto** (solo Miguel; recomendación del
-  segundo agente entre paréntesis, detalle en `FIRMA.md`):
+- **Decisiones de firma y reparto** (detalle en `FIRMA.md`): Miguel
+  **aceptó las recomendaciones** el 2026-12-11 — Play Store con
+  prueba interna primero, Play App Signing, 0.1.0 interna / 1.0.0
+  pública, llave de 30 años, contraseñas en su gestor y ofuscación
+  apagada en la prueba interna. Solo quedan pendientes los puntos
+  3, 5 (ciudad/estado) y 8 de la lista original:
   1. Canal: ¿Play Store o reparto directo del APK? (Play Store, con
      prueba interna primero: el mapa y PLAN.md ya apuntan ahí, y
      Premium/AdMob reales dependen de Play. Directo = instalación
