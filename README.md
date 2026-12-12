@@ -69,6 +69,12 @@ FotoVenta/
 
 > Nota: los IDs reales de AdMob y de Play Billing no van en este repo público. Van en `local.properties` o en la configuración de build. Ver `RULES.md`.
 
+## Firma y reparto
+
+Ver [FIRMA.md](FIRMA.md): andamiaje seguro para la versión firmada.
+La llave y las contraseñas nunca van en este repo; viven solo donde
+Miguel decida, fuera de GitHub.
+
 ## Specs
 
 - [SPEC-01 Flujo 3 fotos](SPECS/SPEC-01-Flujo-3-Fotos.md)
