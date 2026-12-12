@@ -1,7 +1,5 @@
 # MAPA — FotoVenta
 
-> EN CURSO: paquete seguro FotoVenta — segundo agente — 2026-12-11
-
 ## Qué es
 
 App Android (Kotlin) que convierte 3 fotos en un anuncio para vender un
@@ -26,14 +24,22 @@ los demás proyectos.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
   en la rama `fix/icono-nuevo`, **sin fusionar**.
 - **Flujo completo de 3 fotos sin probar** todavía.
+- Paquete seguro (2026-12-11, segundo agente) en la rama
+  `segundo-agente/paquete-seguro-2026-12-11`, PR #1 abierto y **sin
+  fusionar**: el año sale en el título del anuncio, limpieza de fotos
+  viejas de la caché y primeras pruebas automáticas. Pruebas escritas
+  pero **sin correr** (ver reporte); nada probado en PC/POCO.
 - Sesiones semanales: sábados 11:00.
 
 ## Siguiente paso
 
-Sesión del sábado 11:00 con la checklist: build en PC (verificar el ícono
-nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro + texto
-manual → anuncio; flujo completo 3 fotos con OCR de hoja impresa y
-manuscrita; compartir por WhatsApp). Reportar: build pasó/falló, flujo
+Miguel revisa el PR #1 (paquete seguro) y decide: continuar / esperar /
+revisarlo antes de fusionar. En la sesión del sábado 11:00 con la
+checklist: correr las pruebas automáticas y el build en PC (verificar el
+ícono nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
+texto manual → anuncio, revisando que el año salga en el título; flujo
+completo 3 fotos con OCR de hoja impresa y manuscrita; compartir por
+WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
 
 ## Pendientes de Miguel
@@ -97,7 +103,38 @@ Formato de cada reporte:
 - No probado:
 ```
 
-(Sin reportes todavía. El primer agente que trabaje aquí deja el suyo.)
+### 2026-12-11 — segundo agente (paquete seguro, PR #1)
+- Hecho: paquete seguro elegido por Miguel, en rama
+  `segundo-agente/paquete-seguro-2026-12-11` con PR #1, un commit por
+  cambio lógico y candado puesto al empezar y retirado al cerrar.
+  (1) El año sale en el título del anuncio según SPEC-05: aparece aunque
+  no haya marca/modelo y no se duplica si ya iba en ese campo; el texto
+  del anuncio se movió a lógica pura y probable, sin cambiar formato,
+  emojis, orden ni leyenda. (2) Limpieza de caché: al arrancar sesión
+  nueva se borran en segundo plano las fotos propias de la caché interna
+  con más de 7 días; al retomar, la foto descartada se borra en el
+  momento y una captura fallida no deja archivo parcial. (3) Primeras
+  pruebas automáticas del proyecto (texto del anuncio y limpieza), con
+  JUnit solo como dependencia de pruebas, justificado en el PR.
+  No se tocó la decisión Tomar/Subir, ni SPEC-01, ni la UI.
+- Verificado (y cómo): lectura completa de MAPA-GENERAL.md y de este
+  MAPA antes de tocar código (sin candado ajeno, sin reportes ni notas
+  de revisión previos); inspección del repo real (no había pruebas
+  automáticas; el campo año existía pero no se imprimía en el anuncio;
+  las fotos de caché nunca se borraban); chequeo estático local de
+  llaves/paréntesis en todos los archivos Kotlin y espejo de la lógica
+  del título con los casos de la prueba; PR #1 leído de vuelta tras
+  abrirlo.
+- Pendiente: que Miguel revise el PR #1 y decida continuar / esperar /
+  revisarlo antes de fusionar; correr las pruebas automáticas y el
+  build en su PC; prueba de campo del flujo de 3 fotos en el POCO y
+  decisión Tomar/Subir, ambas sin tocar. Nota: al repo le falta el jar
+  del wrapper de Gradle (ya venía así); no se agregó porque es binario
+  y no entra por la vía de subida usada.
+- No probado: las pruebas automáticas **no se corrieron** en la VM del
+  segundo agente (sin Java ni SDK de Android ahí); nada está probado en
+  la PC ni en el POCO de Miguel. La limpieza de caché y el año en el
+  anuncio se confirman recién con build + POCO.
 
 ## Notas de revisión
 
