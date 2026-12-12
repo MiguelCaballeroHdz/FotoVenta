@@ -19,19 +19,38 @@ los demás proyectos.
 
 ## Estado actual (2026-12-11)
 
+EN CURSO: errores y límite diario — segundo agente — 2026-12-11
+
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
   en la rama `fix/icono-nuevo`, **sin fusionar**.
 - **Flujo completo de 3 fotos sin probar** todavía.
+- Paquete seguro (2026-12-11, segundo agente) en la rama
+  `segundo-agente/paquete-seguro-2026-12-11`, PR #1 abierto y **sin
+  fusionar**: el año sale en el título del anuncio, limpieza de fotos
+  viejas de la caché y primeras pruebas automáticas. Pruebas escritas
+  pero **sin correr** (ver reporte); nada probado en PC/POCO.
+- Robustez de lectura de foto (2026-12-11, segundo agente) en la rama
+  `segundo-agente/ocr-robusto-2026-12-11`, PR abierto y **sin fusionar**,
+  detrás del PR #1 en la fila: la extracción OCR ya no confunde
+  kilometraje/WhatsApp con precio, el año respeta el rango de SPEC-02,
+  el texto corregido manda sobre la lectura original y la segunda hoja
+  suma a la descripción sin borrar la primera. Pruebas escritas pero
+  **sin correr** (ver reporte); nada probado en PC/POCO.
 - Sesiones semanales: sábados 11:00.
 
 ## Siguiente paso
 
-Sesión del sábado 11:00 con la checklist: build en PC (verificar el ícono
-nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro + texto
-manual → anuncio; flujo completo 3 fotos con OCR de hoja impresa y
-manuscrita; compartir por WhatsApp). Reportar: build pasó/falló, flujo
+Miguel revisa el PR #1 (paquete seguro) y decide: continuar / esperar /
+revisarlo antes de fusionar; el PR de robustez OCR va **después** del
+PR #1 en la fila de fusión (sus pruebas usan la dependencia que agrega
+el PR #1). En la sesión del sábado 11:00 con la
+checklist: correr las pruebas automáticas y el build en PC (verificar el
+ícono nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
+texto manual → anuncio, revisando que el año salga en el título; flujo
+completo 3 fotos con OCR de hoja impresa y manuscrita; compartir por
+WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
 
 ## Pendientes de Miguel
@@ -95,7 +114,80 @@ Formato de cada reporte:
 - No probado:
 ```
 
-(Sin reportes todavía. El primer agente que trabaje aquí deja el suyo.)
+### 2026-12-11 — segundo agente (paquete seguro, PR #1)
+- Hecho: paquete seguro elegido por Miguel, en rama
+  `segundo-agente/paquete-seguro-2026-12-11` con PR #1, un commit por
+  cambio lógico y candado puesto al empezar y retirado al cerrar.
+  (1) El año sale en el título del anuncio según SPEC-05: aparece aunque
+  no haya marca/modelo y no se duplica si ya iba en ese campo; el texto
+  del anuncio se movió a lógica pura y probable, sin cambiar formato,
+  emojis, orden ni leyenda. (2) Limpieza de caché: al arrancar sesión
+  nueva se borran en segundo plano las fotos propias de la caché interna
+  con más de 7 días; al retomar, la foto descartada se borra en el
+  momento y una captura fallida no deja archivo parcial. (3) Primeras
+  pruebas automáticas del proyecto (texto del anuncio y limpieza), con
+  JUnit solo como dependencia de pruebas, justificado en el PR.
+  No se tocó la decisión Tomar/Subir, ni SPEC-01, ni la UI.
+- Verificado (y cómo): lectura completa de MAPA-GENERAL.md y de este
+  MAPA antes de tocar código (sin candado ajeno, sin reportes ni notas
+  de revisión previos); inspección del repo real (no había pruebas
+  automáticas; el campo año existía pero no se imprimía en el anuncio;
+  las fotos de caché nunca se borraban); chequeo estático local de
+  llaves/paréntesis en todos los archivos Kotlin y espejo de la lógica
+  del título con los casos de la prueba; PR #1 leído de vuelta tras
+  abrirlo.
+- Pendiente: que Miguel revise el PR #1 y decida continuar / esperar /
+  revisarlo antes de fusionar; correr las pruebas automáticas y el
+  build en su PC; prueba de campo del flujo de 3 fotos en el POCO y
+  decisión Tomar/Subir, ambas sin tocar. Nota: al repo le falta el jar
+  del wrapper de Gradle (ya venía así); no se agregó porque es binario
+  y no entra por la vía de subida usada.
+- No probado: las pruebas automáticas **no se corrieron** en la VM del
+  segundo agente (sin Java ni SDK de Android ahí); nada está probado en
+  la PC ni en el POCO de Miguel. La limpieza de caché y el año en el
+  anuncio se confirman recién con build + POCO.
+
+### 2026-12-11 — segundo agente (robustez de lectura de foto / OCR)
+- Hecho: slice elegido por estar desbloqueado, no depender de la
+  decisión Tomar/Subir ni de la prueba de campo, y no tocar los
+  archivos de código del PR #1 (solo el MAPA se traslapa; este MAPA
+  parte del texto del PR #1 para que al fusionarse aquel, el diff
+  quede limpio). Rama `segundo-agente/ocr-robusto-2026-12-11`, un
+  commit por cambio lógico. Nota honesta de proceso: las tarjetas se
+  dispararon en stack como pidió Miguel y dos empujes a la misma rama
+  chocaron entre sí (el cierre del MAPA entró primero; el candado y el
+  código se re-empujaron después, ya verificados contra la rama). Al
+  cerrar no queda candado vigente. (1) Extracción
+  de campos OCR movida a lógica pura y probable: WhatsApp (10 dígitos,
+  agrupado o con prefijo +52) y kilometraje se detectan primero y ya
+  no se confunden con precio; precio solo con señal clara ($, etiqueta
+  o pesos) o número grande suelto de 5 a 7 dígitos; año solo entre
+  1980 y 2026 según SPEC-02. (2) El texto corregido por el usuario
+  manda: al continuar se re-extraen los campos del texto corregido.
+  (3) La segunda hoja suma a la descripción sin borrar la primera.
+  (4) Robustez de pantalla: si el usuario sale antes de que el OCR
+  responda, no se toca la vista destruida; el reconocedor se cierra
+  al terminar; una foto ilegible no tumba la pantalla. (5) Pruebas
+  automáticas de la extracción con datos ficticios. No se tocó UI,
+  SPEC-01, SPEC-05 ni la decisión Tomar/Subir.
+- Verificado (y cómo): lectura completa de MAPA-GENERAL.md y de este
+  MAPA en main y en la rama del PR #1, más el PR #1 y sus archivos,
+  antes de tocar código (sin candado ajeno; sin notas de revisión
+  todavía); inspección del repo real (la extracción anterior tomaba
+  el primer número de 4+ dígitos como precio, así que kilometraje,
+  año o WhatsApp podían salir como precio); espejo local de la lógica
+  de extracción con los casos de la prueba, todos correctos; chequeo
+  estático de llaves/paréntesis en todos los archivos Kotlin.
+- Pendiente: fusionar primero el PR #1 y después este PR; correr las
+  pruebas automáticas y el build en la PC de Miguel; prueba de campo
+  del flujo de 3 fotos en el POCO y decisión Tomar/Subir, ambas sin
+  tocar. Siguen desbloqueados para después: errores y límite diario,
+  aplicación firmada para repartir.
+- No probado: las pruebas automáticas **no se corrieron** en la VM del
+  segundo agente (sin Java ni SDK de Android ahí, y al repo le falta
+  el jar del wrapper de Gradle); nada está probado en la PC ni en el
+  POCO de Miguel. La lectura OCR real con hojas impresa y manuscrita
+  se confirma recién en la prueba de campo.
 
 ## Notas de revisión
 
