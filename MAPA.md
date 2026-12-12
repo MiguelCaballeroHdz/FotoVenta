@@ -19,8 +19,6 @@ los demás proyectos.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: errores y límite diario — segundo agente — 2026-12-11
-
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
@@ -38,6 +36,13 @@ EN CURSO: errores y límite diario — segundo agente — 2026-12-11
   el texto corregido manda sobre la lectura original y la segunda hoja
   suma a la descripción sin borrar la primera. Pruebas escritas pero
   **sin correr** (ver reporte); nada probado en PC/POCO.
+- Errores y límite diario (2026-12-11, segundo agente) en la rama
+  `segundo-agente/errores-limite-diario-2026-12-11`, PR abierto y
+  **sin fusionar**, tercero en la fila tras el PR #1 y el PR de
+  robustez OCR: límite gratis de 3/día con lógica pura probable y
+  guardado síncrono, y errores de ads/compra/compartir ya no
+  silenciosos ni con crash. Pruebas escritas pero **sin correr**
+  (ver reporte); nada probado en PC/POCO.
 - Sesiones semanales: sábados 11:00.
 
 ## Siguiente paso
@@ -45,7 +50,8 @@ EN CURSO: errores y límite diario — segundo agente — 2026-12-11
 Miguel revisa el PR #1 (paquete seguro) y decide: continuar / esperar /
 revisarlo antes de fusionar; el PR de robustez OCR va **después** del
 PR #1 en la fila de fusión (sus pruebas usan la dependencia que agrega
-el PR #1). En la sesión del sábado 11:00 con la
+el PR #1) y el PR de errores y límite diario va **tercero**, tras
+ambos, por la misma razón. En la sesión del sábado 11:00 con la
 checklist: correr las pruebas automáticas y el build en PC (verificar el
 ícono nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
 texto manual → anuncio, revisando que el año salga en el título; flujo
@@ -188,6 +194,60 @@ Formato de cada reporte:
   el jar del wrapper de Gradle); nada está probado en la PC ni en el
   POCO de Miguel. La lectura OCR real con hojas impresa y manuscrita
   se confirma recién en la prueba de campo.
+
+### 2026-12-11 — segundo agente (errores y límite diario)
+- Hecho: slice elegido por Miguel, tercero en la fila de fusión tras
+  el PR #1 y el PR de robustez OCR, en la rama
+  `segundo-agente/errores-limite-diario-2026-12-11`, un commit por
+  cambio lógico y candado puesto al empezar y retirado al cerrar.
+  Este MAPA parte del texto del PR de robustez OCR para que el diff
+  quede limpio al fusionar en orden. El límite ya estaba definido en
+  SPEC-03 (3 anuncios gratis/día, reinicia a medianoche local, cada
+  extra cuesta un interstitial; Premium sin límite), así que no hubo
+  número ni mensaje que inventar. (1) Límite diario: lógica pura
+  probable separada de SharedPreferences; el contador se guarda
+  síncrono (cerrar la app no lo pierde), un dato dañado no tumba la
+  app ni regala anuncios, el extra solo se consume pasando el
+  límite y la generación tras ver el ad se registra en el momento
+  sin dejar extra reutilizable; doble toque en Generar ya no cuenta
+  dos veces. (2) Errores de ads y compra: el interstitial llama un
+  solo callback y no se muestra dos veces ni sobre una pantalla
+  cerrada; la compra cancelada avisa «Compra cancelada», sin
+  internet o sin producto avisa y sigue en gratis, un error al
+  verificar la compra ya no apaga Premium (antes restaurar sin red
+  lo apagaba), la compra se reconoce ante Play para que no se
+  reembolse sola y el flag se guarda síncrono. (3) Errores al
+  compartir/guardar: guardar imagen ya no crashea con la vista sin
+  medir, solo avisa éxito si la imagen quedó escrita y no deja
+  archivo vacío en la galería; sin WhatsApp avisa y ofrece Copiar
+  como pide SPEC-05. (4) Pruebas automáticas del límite con datos
+  ficticios (usan la dependencia de pruebas del PR #1). No se tocó
+  UI más allá de esos avisos de error, ni SPEC-01, ni SPEC-05, ni
+  la decisión Tomar/Subir. Único traslape con el PR #1:
+  MainActivity en otra zona del archivo (aquel agrega limpieza de
+  caché al arrancar; este, el guard de Generar y el aviso de error
+  de compra), sin conflicto esperado al fusionar en orden.
+- Verificado (y cómo): lectura completa de MAPA-GENERAL.md y de este
+  MAPA en main, en la rama del PR #1 y en la rama del PR de
+  robustez OCR, más ambos PR y sus archivos, antes de tocar código
+  (sin candado ajeno; sin notas de revisión todavía); specs y código
+  reales inspeccionados (el límite de 3/día ya existía pero guardaba
+  asíncrono, la compra fallaba en silencio y restaurar sin red
+  apagaba Premium, guardar imagen podía crashear y avisar éxito sin
+  escribir); espejo local de la lógica del límite con los casos de
+  la prueba, todos correctos; chequeo estático de
+  llaves/paréntesis en los archivos Kotlin.
+- Pendiente: fusionar en orden PR #1, PR de robustez OCR y este PR;
+  correr las pruebas automáticas y el build en la PC de Miguel;
+  prueba de campo del flujo de 3 fotos en el POCO (incluye llegar
+  al 4.º anuncio y ver el interstitial) y decisión Tomar/Subir,
+  ambas sin tocar. Siguiente desbloqueado: aplicación firmada para
+  repartir, que exige decisiones de firma de Miguel.
+- No probado: las pruebas automáticas **no se corrieron** en la VM
+  del segundo agente (sin Java ni SDK de Android ahí, y al repo le
+  falta el jar del wrapper de Gradle); nada está probado en la PC
+  ni en el POCO de Miguel. El límite real, el interstitial y la
+  compra se confirman recién con build + POCO.
 
 ## Notas de revisión
 
