@@ -6,6 +6,7 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
@@ -30,7 +31,15 @@ class PremiumManager(
 
     private val billingClient: BillingClient = BillingClient.newBuilder(appContext)
         .setListener(this)
-        .enablePendingPurchases()
+        // Billing 8+ eliminó enablePendingPurchases() sin argumentos.
+        // Premium es compra única, así que se habilitan solo productos
+        // de una sola vez; no se habilitan planes prepagados ni
+        // suscripciones porque FotoVenta no vende suscripciones.
+        .enablePendingPurchases(
+            PendingPurchasesParams.newBuilder()
+                .enableOneTimeProducts()
+                .build()
+        )
         .build()
 
     fun isPremium(): Boolean =
@@ -65,8 +74,11 @@ class PremiumManager(
                         .build()
                 )
             ).build()
-        billingClient.queryProductDetailsAsync(params) { _, detailsList ->
-            val product = detailsList.firstOrNull() ?: return@queryProductDetailsAsync
+        billingClient.queryProductDetailsAsync(params) { _, queryResult ->
+            // Billing 8+ entrega QueryProductDetailsResult; la lista
+            // de productos vive dentro de ese resultado.
+            val product = queryResult.productDetailsList.firstOrNull()
+                ?: return@queryProductDetailsAsync
             val flowParams = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(
                     listOf(
@@ -86,10 +98,7 @@ class PremiumManager(
                 .setProductType(BillingClient.ProductType.INAPP)
                 .build()
         ) { _, purchases ->
-            val owned = purchases.any {
-                it.products.contains(PRODUCT_ID) &&
-                    it.purchaseState == Purchase.PurchaseState.PURCHASED
-            }
+            val owned = purchases.any { it.isPremiumPurchased() }
             setPremium(owned)
             if (owned) onPurchaseConfirmed()
         }
@@ -97,13 +106,17 @@ class PremiumManager(
 
     override fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
         if (result.responseCode != BillingClient.BillingResponseCode.OK) return
-        val owned = purchases?.any {
-            it.products.contains(PRODUCT_ID) &&
-                it.purchaseState == Purchase.PurchaseState.PURCHASED
-        } == true
+        val owned = purchases?.any { it.isPremiumPurchased() } == true
         if (owned) {
             setPremium(true)
             onPurchaseConfirmed()
         }
     }
+
+    private fun Purchase.isPremiumPurchased(): Boolean =
+        PremiumPurchaseLogic.isPurchasedProduct(
+            productIds = productsList.map { it.productId },
+            purchaseState = purchaseState,
+            expectedProductId = PRODUCT_ID
+        )
 }
