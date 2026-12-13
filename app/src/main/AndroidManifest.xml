@@ -14,7 +14,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.FotoVenta"
-        tools:targetApi="34">
+        tools:targetApi="36">
         <!-- AdMob App ID de PRUEBA de Google. El real va en local.properties / build config. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
