@@ -4,7 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 
 /** Estado compartido del flujo. Nada se guarda en la nube. */
-class FotoVentaViewModel : ViewModel {
+class FotoVentaViewModel : ViewModel() {
     var carPhotoUri: Uri? = null
     var sheetPhotoUri: Uri? = null
     var specsPhotoUri: Uri? = null
