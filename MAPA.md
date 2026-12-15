@@ -19,7 +19,6 @@ los demás proyectos.
 
 ## Estado actual (2026-12-11)
 
-EN CURSO: corrección de calidad OCR — segundo agente — 2026-12-14
 
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
@@ -38,20 +37,28 @@ EN CURSO: corrección de calidad OCR — segundo agente — 2026-12-14
   el texto corregido manda sobre la lectura original y la segunda hoja
   suma a la descripción sin borrar la primera. Pruebas escritas pero
   **sin correr** (ver reporte); nada probado en PC/POCO.
+- Corrección de calidad OCR (2026-12-14, segundo agente) en la misma
+  rama del PR #2, tras la prueba de Miguel en su POCO ("cambia letras
+  y no se entienden algunas frases"): captura a calidad máxima con
+  enfoque al tocar, foto enderezada por EXIF y a tamaño útil, dos
+  pasadas de OCR (original y alto contraste si la primera sale
+  dudosa), texto armado en orden de lectura por renglón/columna y
+  limpieza prudente de confusiones típicas (O por 0 en números,
+  acentos del vocabulario de la hoja) sin inventar datos. Miguel
+  probará en persona antes de dar el producto a probadores; nada
+  probado todavía en PC/POCO (ver reporte 2026-12-14).
 - Sesiones semanales: sábados 11:00.
 
 ## Siguiente paso
 
-Miguel revisa el PR #1 (paquete seguro) y decide: continuar / esperar /
-revisarlo antes de fusionar; el PR de robustez OCR va **después** del
-PR #1 en la fila de fusión (sus pruebas usan la dependencia que agrega
-el PR #1). En la sesión del sábado 11:00 con la
-checklist: correr las pruebas automáticas y el build en PC (verificar el
-ícono nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
-texto manual → anuncio, revisando que el año salga en el título; flujo
-completo 3 fotos con OCR de hoja impresa y manuscrita; compartir por
-WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
-1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
+Miguel empaqueta e instala en su POCO la rama del PR #2 corregida
+(2026-12-14) y hace su prueba personal de OCR: letras correctas en
+las frases de la hoja, acentos, precio/kilometraje/año/WhatsApp sin
+cruces y frase completa entendible. Solo si pasa su filtro, el
+producto se comparte para revisión de grupo; el reclutamiento de
+probadores sigue en pausa hasta ese filtro. La fusión sigue en orden
+(PR #1 primero; las pruebas del #2 usan su dependencia) y la
+decisión Tomar/Subir sigue sin tocarse.
 
 ## Pendientes de Miguel
 
@@ -188,6 +195,74 @@ Formato de cada reporte:
   el jar del wrapper de Gradle); nada está probado en la PC ni en el
   POCO de Miguel. La lectura OCR real con hojas impresa y manuscrita
   se confirma recién en la prueba de campo.
+
+### 2026-12-14 — segundo agente (corrección de calidad OCR, PR #2)
+- Hecho: corrección de calidad de lectura tras la prueba de Miguel en
+  su POCO (la lectura cambiaba letras y algunas frases no se
+  entendían). Candado puesto al empezar y retirado al cerrar, en la
+  misma rama del PR #2, un commit por cambio lógico. Diagnóstico con
+  evidencia del código y de la guía oficial de ML Kit/CameraX:
+  (1) la captura usaba el modo por defecto de CameraX (prioriza
+  latencia, JPEG 95) sin resolución explícita ni enfoque al tocar, y
+  la rotación se fijaba al abrir la cámara, no al disparar;
+  (2) el OCR recibía la foto tal cual, sin enderezar por EXIF ni
+  llevarla al tamaño útil que pide ML Kit (caracteres de al menos
+  16x16 px; una hoja carta se lee desde 720x1280);
+  (3) el texto se tomaba directo del resultado, cuyo orden de bloques
+  no garantiza orden de lectura en hojas con columnas o datos
+  sueltos, mezclando frases;
+  (4) no había limpieza de confusiones típicas (la O por el 0 en
+  "$15O,OOO", "krn" por km, acentos perdidos), así que la extracción
+  también fallaba con esas lecturas.
+  Correcciones: (a) captura a calidad máxima con resolución más alta
+  disponible, JPEG 100 y flash automático en las hojas, enfoque al
+  tocar la vista y rotación fijada al disparar; (b) preparación de
+  imagen local: enderezado EXIF, tamaño útil (lado largo 2000) y
+  variante de alto contraste; (c) dos pasadas de OCR como máximo:
+  gana la de mejor puntaje (confianza, campos detectados y texto);
+  el reconocedor latino por defecto ya es el correcto para español
+  y el código queda compatible con ML Kit 16.0.0 (esta rama) y
+  16.0.1 (PR #6 de migración), sin cambiar la versión aquí para no
+  chocar con aquel PR; (d) texto armado en orden de lectura por
+  renglón y columna, con palabras partidas por guion unidas;
+  (e) limpieza prudente: normaliza tokens numéricos con letras
+  confundidas solo con dígitos suficientes, restaura acentos del
+  vocabulario de la hoja/autos y deshace confusiones (dígitos por
+  letras, "rn" por "m") solo si el resultado es palabra conocida;
+  lo dudoso queda intacto y editable, y el texto corregido por el
+  usuario sigue mandando. La extracción además acepta "150 mil",
+  WhatsApp con puntos y la etiqueta "krn" sin cruzar campos.
+  Pruebas automáticas nuevas con datos ficticios: confusiones de
+  letras/dígitos, acentos, orden de líneas/frases y campos sin
+  cruces, con casos de hoja antes/después. No se tocó Tomar/Subir,
+  SPEC-01 ni SPEC-05; la limpieza es de confusiones de lectura, no
+  reescritura del texto del usuario (SPEC-02 deja la corrección
+  ortográfica general fuera de alcance y el texto sigue editable
+  antes de generar).
+- Verificado (y cómo): lectura de MAPA-GENERAL, de este MAPA en la
+  rama del PR #2 y en la del PR #6, de SPEC-01 y SPEC-02 y de todo
+  el código foto→OCR→extracción→anuncio antes de tocar nada; causas
+  contrastadas con la guía oficial de ML Kit (tamaño de carácter,
+  resolución por tipo de documento, confianza por línea) y la
+  referencia de CameraX (modo de captura, JPEG, selector de
+  resolución). Espejo local de la lógica nueva (limpieza y
+  extracción) con los casos de las pruebas: todos correctos,
+  incluido el hallazgo de que el signo $ pegado al precio impedía
+  normalizar "$15O,OOO", corregido antes de subir. Commits leídos
+  de vuelta en la rama tras cada empuje.
+- Pendiente: que Miguel empaquete e instale la rama corregida y haga
+  su prueba personal de OCR (gates en el siguiente paso); solo si
+  pasa su filtro se comparte para revisión de grupo. Fusionar en
+  orden tras el PR #1. Si alguna frase sigue saliendo mal, una foto
+  de ejemplo de la hoja que falló (sin datos personales) permite
+  afinar con evidencia real.
+- No probado: el build y las pruebas automáticas **no se corrieron**
+  en la VM del segundo agente en esta sesión: el contenido clonado
+  del repo no pasó la revisión de riesgo de ejecución del entorno,
+  así que no se ejecutó código del repo ahí; la verificación fue por
+  espejo de lógica y lectura. Nada está probado en la PC ni en el
+  POCO de Miguel: la calidad real de lectura (impresa y manuscrita,
+  luz, enfoque) se confirma recién en su prueba personal.
 
 ## Notas de revisión
 
