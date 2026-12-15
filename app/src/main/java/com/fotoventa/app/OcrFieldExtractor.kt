@@ -28,17 +28,25 @@ object OcrFieldExtractor {
     // Número con separadores de miles opcionales: 85000, 85,000, 85.000
     private const val NUM = """\d{1,3}(?:[.,]\d{3})+|\d+"""
 
-    // WhatsApp: 10 dígitos seguidos, agrupados 3-3-4 con espacio o guion,
-    // con prefijo +52 opcional. No debe ser parte de un número más largo.
+    // WhatsApp: 10 dígitos seguidos, agrupados 3-3-4 con espacio, guion
+    // o punto, con prefijo +52 opcional. No debe ser parte de un número
+    // más largo.
     private val WHATSAPP = Regex(
-        """(?<!\d)(?:\+?52[\s-]?)?(\d{3})[\s-](\d{3})[\s-](\d{4})(?!\d)""" +
+        """(?<!\d)(?:\+?52[\s.-]?)?(\d{3})[\s.-](\d{3})[\s.-](\d{4})(?!\d)""" +
             """|(?<!\d)(?:\+?52)?(\d{10})(?!\d)"""
     )
 
-    // Kilometraje: número seguido de km/kms, o etiqueta kilometraje/km.
+    // Kilometraje: número seguido de km/kms (o "krn", la confusión típica
+    // del OCR), o etiqueta kilometraje/km.
     private val KM = Regex(
-        """(?i)(?<!\d)($NUM)\s*(?:km|kms|kilometros|kilómetros)\b""" +
-            """|(?i)(?:kilometraje|km)\s*[:\-]?\s*($NUM)(?!\d)"""
+        """(?i)(?<!\d)($NUM)\s*(?:km|krn|kms|kilometros|kilómetros)\b""" +
+            """|(?i)(?:kilometraje|km|krn)\s*[:\-]?\s*($NUM)(?!\d)"""
+    )
+
+    // Precio en "mil": "150 mil" o "150 mil pesos" es explícito en la
+    // hoja; se convierte a 150,000 sin inventar nada.
+    private val PRECIO_MIL = Regex(
+        """(?i)(?<!\d)(\d{1,3})\s*mil\b(?:\s*(?:pesos|mxn))?"""
     )
 
     // Precio con señal clara: signo $, etiqueta precio, o pesos/mxn.
@@ -55,8 +63,13 @@ object OcrFieldExtractor {
 
     private val ANIO = Regex("""(?<!\d)(\d{4})(?!\d)""")
 
-    fun extract(text: String): Fields {
-        if (text.isBlank()) return Fields()
+    fun extract(textoOriginal: String): Fields {
+        if (textoOriginal.isBlank()) return Fields()
+        // La extracción trabaja sobre el texto con las confusiones
+        // típicas del OCR ya deshechas (O por 0 en tokens numéricos,
+        // "kil0metraje", acentos del vocabulario). El texto que ve el
+        // usuario no cambia por esto: solo se proponen campos.
+        val text = OcrTextCleaner.clean(textoOriginal)
         val ocupados = mutableListOf<IntRange>()
 
         val whatsapp = WHATSAPP.find(text)?.let { match ->
@@ -89,6 +102,12 @@ object OcrFieldExtractor {
     }
 
     private fun buscarPrecio(text: String, ocupados: MutableList<IntRange>): String? {
+        PRECIO_MIL.findAll(text).firstOrNull { !traslapa(it.range, ocupados) }
+            ?.let { match ->
+                ocupados += match.range
+                val miles = match.groupValues[1].toLongOrNull() ?: return@let null
+                return formatearMiles(miles * 1000)
+            }
         PRECIO_ETIQUETADO.findAll(text).firstOrNull { !traslapa(it.range, ocupados) }
             ?.let { match ->
                 ocupados += match.range
@@ -105,9 +124,14 @@ object OcrFieldExtractor {
             ?.groupValues?.get(1)
     }
 
+    /** 150000 → "150,000", el formato que ya usa la hoja y la plantilla. */
+    private fun formatearMiles(valor: Long): String =
+        valor.toString().reversed().chunked(3).joinToString(",").reversed()
+
     private fun primerGrupo(match: MatchResult): String? =
         match.groupValues.drop(1).firstOrNull { it.isNotEmpty() }
 
     private fun traslapa(rango: IntRange, ocupados: List<IntRange>): Boolean =
         ocupados.any { rango.first <= it.last && it.first <= rango.last }
 }
+
