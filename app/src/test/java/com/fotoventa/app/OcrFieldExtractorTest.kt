@@ -64,6 +64,38 @@ class OcrFieldExtractorTest {
     }
 
     @Test
+    fun hojaConConfusionesDelOcr_extraeSinCruzarCampos() {
+        // La lectura que reportó Miguel: letras cambiadas en la hoja.
+        val fields = OcrFieldExtractor.extract(
+            "Se vende carro modelo 2O19\nPrecio: \$15O,OOO a tratar\n" +
+                "85,0O0 krn, transmision automatica\nInformes al 55O 123 4567"
+        )
+        assertEquals("150,000", fields.precio)
+        assertEquals("85,000", fields.km)
+        assertEquals("2019", fields.anio)
+        assertEquals("5501234567", fields.whatsapp)
+    }
+
+    @Test
+    fun precioEnMil_seConvierte() {
+        val fields = OcrFieldExtractor.extract("Se vende, 150 mil pesos")
+        assertEquals("150,000", fields.precio)
+    }
+
+    @Test
+    fun whatsappConPuntos_seNormaliza() {
+        val fields = OcrFieldExtractor.extract("WhatsApp 550.123.4567")
+        assertEquals("5501234567", fields.whatsapp)
+    }
+
+    @Test
+    fun kilometrajeConEtiquetaConfundida_noSaleComoPrecio() {
+        val fields = OcrFieldExtractor.extract("Kil0metraje: 85,000")
+        assertEquals("85,000", fields.km)
+        assertNull(fields.precio)
+    }
+
+    @Test
     fun textoVacioOSinDatos_todoNulo() {
         val vacio = OcrFieldExtractor.extract("")
         assertNull(vacio.precio)
@@ -78,3 +110,4 @@ class OcrFieldExtractorTest {
         assertNull(sinDatos.whatsapp)
     }
 }
+
