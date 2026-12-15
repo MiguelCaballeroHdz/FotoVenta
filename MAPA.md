@@ -19,6 +19,8 @@ los demás proyectos.
 
 ## Estado actual (2026-12-11)
 
+EN CURSO: corrección de calidad OCR — segundo agente — 2026-12-14
+
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
@@ -203,3 +205,4 @@ Formato de cada nota:
 ```
 
 (Sin notas todavía.)
+
