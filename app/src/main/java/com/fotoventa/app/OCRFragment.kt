@@ -8,8 +8,11 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.fotoventa.app.databinding.FragmentOcrBinding
+import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 
 /**
@@ -22,6 +25,9 @@ class OCRFragment : Fragment() {
         const val TARGET_SPECS = "SPECS"
         private const val ARG_URI = "uri"
         private const val ARG_TARGET = "target"
+
+        // Con este puntaje la primera pasada basta y no se reintenta.
+        private const val PUNTAJE_SUFICIENTE = 1.6f
 
         fun newInstance(uri: Uri, target: String) = OCRFragment().apply {
             arguments = Bundle().apply {
@@ -60,30 +66,118 @@ class OCRFragment : Fragment() {
         }
     }
 
+    /**
+     * Lee la hoja en dos pasadas como máximo (SPEC-02):
+     * 1) la foto enderezada y a tamaño útil;
+     * 2) si esa lectura sale vacía o dudosa, la variante de alto contraste.
+     * Gana la lectura con mejor puntaje (confianza del reconocedor,
+     * campos detectados y palabras del vocabulario de la hoja).
+     * El texto ganador se muestra editable: nada se da por definitivo
+     * sin que el usuario lo vea.
+     */
     private fun runOcr(uri: Uri) {
-        val image = try {
-            InputImage.fromFilePath(requireContext(), uri)
+        val contexto = context ?: return
+        val preparada = try {
+            OcrImagePreparer.prepare(contexto, uri)
         } catch (_: Exception) {
+            null
+        }
+        if (preparada == null) {
+            // Sin preparación posible, la ruta directa de siempre.
+            val image = try {
+                InputImage.fromFilePath(contexto, uri)
+            } catch (_: Exception) {
+                onOcrFailed()
+                return
+            }
+            procesarUnaPasada(image, alTerminar = { lectura ->
+                mostrarLectura(lectura)
+            })
+            return
+        }
+
+        procesarUnaPasada(InputImage.fromBitmap(preparada, 0), alTerminar = { primera ->
+            val puntajePrimera = puntaje(primera)
+            if (primera.text.isNotBlank() && puntajePrimera >= PUNTAJE_SUFICIENTE) {
+                mostrarLectura(primera)
+            } else {
+                val mejorada = OcrImagePreparer.enhanced(preparada)
+                procesarUnaPasada(InputImage.fromBitmap(mejorada, 0), alTerminar = { segunda ->
+                    mostrarLectura(
+                        if (puntaje(segunda) > puntajePrimera) segunda else primera
+                    )
+                })
+            }
+        })
+    }
+
+    /** Una pasada del reconocedor latino (español) sobre una imagen. */
+    private fun procesarUnaPasada(image: InputImage, alTerminar: (Lectura) -> Unit) {
+        // El reconocedor latino por defecto es el correcto para español:
+        // cubre el alfabeto latino con acentos y la ñ, sin internet.
+        val recognizer: TextRecognizer =
+            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        val task: Task<Text> = recognizer.process(image)
+        task.addOnSuccessListener { result -> alTerminar(armarLectura(result)) }
+            .addOnFailureListener { alTerminar(Lectura("", 0f)) }
+            .addOnCompleteListener { recognizer.close() }
+    }
+
+    /** Arma el texto en orden de lectura y lo limpia con reglas prudentes. */
+    private fun armarLectura(result: Text): Lectura {
+        val lineas = result.textBlocks.flatMap { bloque ->
+            bloque.lines.map { linea ->
+                val caja = linea.boundingBox
+                OcrTextAssembler.Line(
+                    text = linea.text,
+                    left = caja?.left ?: 0,
+                    top = caja?.top ?: 0,
+                    right = caja?.right ?: 0,
+                    bottom = caja?.bottom ?: 0,
+                    confidence = linea.confidence
+                )
+            }
+        }
+        val armado = if (lineas.isEmpty()) {
+            OcrTextAssembler.Assembled(result.text.trim(), 0f)
+        } else {
+            OcrTextAssembler.assemble(lineas)
+        }
+        return Lectura(OcrTextCleaner.clean(armado.text), armado.confidence)
+    }
+
+    private fun mostrarLectura(lectura: Lectura) {
+        // Si el usuario ya salió de la pantalla, no tocar la vista.
+        val currentBinding = _binding ?: return
+        if (lectura.text.isBlank()) {
             onOcrFailed()
             return
         }
-        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-        recognizer.process(image)
-            .addOnSuccessListener { result ->
-                // Si el usuario ya salió de la pantalla, no tocar la vista.
-                val currentBinding = _binding ?: return@addOnSuccessListener
-                val text = result.text.trim()
-                if (text.isEmpty()) {
-                    onOcrFailed()
-                } else {
-                    currentBinding.textOcrStatus.text = "Revisa el texto antes de generar"
-                    currentBinding.editOcrText.setText(text)
-                    extractFields(text)
-                }
-            }
-            .addOnFailureListener { onOcrFailed() }
-            .addOnCompleteListener { recognizer.close() }
+        currentBinding.textOcrStatus.text = if (lectura.confidence in 0.01f..0.69f) {
+            "La lectura salió dudosa: revisa el texto con cuidado"
+        } else {
+            "Revisa el texto antes de generar"
+        }
+        currentBinding.editOcrText.setText(lectura.text)
+        extractFields(lectura.text)
     }
+
+    /**
+     * Puntaje de una lectura para elegir entre pasadas: confianza del
+     * reconocedor, campos de la hoja detectados y cantidad de texto.
+     */
+    private fun puntaje(lectura: Lectura): Float {
+        if (lectura.text.isBlank()) return 0f
+        val campos = OcrFieldExtractor.extract(lectura.text)
+        val camposDetectados = listOf(
+            campos.precio, campos.km, campos.anio, campos.whatsapp
+        ).count { it != null }
+        val confianza = if (lectura.confidence > 0f) lectura.confidence else 0.5f
+        return confianza * 2f + camposDetectados * 0.25f +
+            minOf(lectura.text.length, 400) / 400f * 0.5f
+    }
+
+    private data class Lectura(val text: String, val confidence: Float)
 
     private fun onOcrFailed() {
         val currentBinding = _binding ?: return
@@ -137,3 +231,4 @@ class OCRFragment : Fragment() {
         _binding = null
     }
 }
+
