@@ -8,14 +8,16 @@ import java.util.Locale
 
 /**
  * Límite gratis: 3 anuncios generados por día, contador local (SPEC-03).
- * Reinicia a medianoche, hora local del dispositivo.
+ * Reinicia a medianoche, hora local del dispositivo. Cerrar la app no
+ * resetea el contador: cada cambio se guarda con commit() síncrono.
+ * La lógica vive en DailyLimitPolicy para poder probarla sin Android.
  */
 class LimitManager(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("fotoventa_limites", Context.MODE_PRIVATE)
 
     companion object {
-        const val FREE_LIMIT_PER_DAY = 3
+        const val FREE_LIMIT_PER_DAY = DailyLimitPolicy.FREE_LIMIT_PER_DAY
         private const val KEY_DATE = "fecha"
         private const val KEY_COUNT = "contador"
         private const val KEY_EXTRA = "extra_desbloqueado"
@@ -24,39 +26,48 @@ class LimitManager(context: Context) {
     private fun today(): String =
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
-    private fun resetIfNewDay() {
-        if (prefs.getString(KEY_DATE, "") != today()) {
-            prefs.edit()
-                .putString(KEY_DATE, today())
-                .putInt(KEY_COUNT, 0)
-                .putBoolean(KEY_EXTRA, false)
-                .apply()
-        }
+    /** Lee el estado; si un valor guardado está dañado, se parte de cero. */
+    private fun readState(): DailyLimitPolicy.State = try {
+        DailyLimitPolicy.State(
+            date = prefs.getString(KEY_DATE, "") ?: "",
+            count = prefs.getInt(KEY_COUNT, 0),
+            extraUnlocked = prefs.getBoolean(KEY_EXTRA, false)
+        )
+    } catch (_: ClassCastException) {
+        DailyLimitPolicy.State(date = "", count = 0, extraUnlocked = false)
     }
 
-    fun canGenerate(isPremium: Boolean): Boolean {
+    /** Guarda síncrono; false si el guardado falló y no se debe generar. */
+    private fun persist(state: DailyLimitPolicy.State): Boolean =
+        prefs.edit()
+            .putString(KEY_DATE, state.date)
+            .putInt(KEY_COUNT, state.count)
+            .putBoolean(KEY_EXTRA, state.extraUnlocked)
+            .commit()
+
+    fun canGenerate(isPremium: Boolean): Boolean =
+        DailyLimitPolicy.canGenerate(readState(), isPremium, today())
+
+    /**
+     * Registra una generación si el límite lo permite. Devuelve false
+     * si está bloqueada por el límite o si no se pudo guardar el
+     * contador (en ese caso no se genera, para no regalar anuncios
+     * que el contador no registró). Premium siempre devuelve true.
+     */
+    fun tryRecordGeneration(isPremium: Boolean): Boolean {
         if (isPremium) return true
-        resetIfNewDay()
-        val count = prefs.getInt(KEY_COUNT, 0)
-        val extra = prefs.getBoolean(KEY_EXTRA, false)
-        return count < FREE_LIMIT_PER_DAY || extra
+        val next = DailyLimitPolicy.recordGeneration(readState(), isPremium = false, today())
+            ?: return false
+        return persist(next)
     }
 
-    fun recordGeneration(isPremium: Boolean) {
-        if (isPremium) return
-        resetIfNewDay()
-        val count = prefs.getInt(KEY_COUNT, 0)
-        if (prefs.getBoolean(KEY_EXTRA, false)) {
-            // El extra cubre esta generación; no suma al contador.
-            prefs.edit().putBoolean(KEY_EXTRA, false).apply()
-        } else {
-            prefs.edit().putInt(KEY_COUNT, count + 1).apply()
-        }
-    }
-
-    /** Desbloquea 1 anuncio extra tras ver el interstitial (SPEC-03). */
-    fun grantExtra() {
-        resetIfNewDay()
-        prefs.edit().putBoolean(KEY_EXTRA, true).apply()
+    /**
+     * Registra la generación extra tras ver el interstitial del límite
+     * (SPEC-03). Devuelve false solo si no se pudo guardar el contador.
+     */
+    fun tryRecordGenerationAfterAd(): Boolean {
+        val next = DailyLimitPolicy.recordGenerationAfterAd(readState(), today())
+            ?: return false
+        return persist(next)
     }
 }
