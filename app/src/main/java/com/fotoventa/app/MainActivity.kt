@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.fotoventa.app.databinding.ActivityMainBinding
@@ -24,6 +26,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets()
 
         viewModel = ViewModelProvider(this)[FotoVentaViewModel::class.java]
         limitManager = LimitManager(this)
@@ -48,6 +51,25 @@ class MainActivity : AppCompatActivity() {
             }.start()
             showFragment(CameraFragment.newInstance(CameraFragment.STEP_CAR), addToBackStack = false)
         }
+    }
+
+    /**
+     * Target 35+ dibuja edge-to-edge: sin insets, la barra de estado
+     * taparía el título de cámara y la barra de navegación taparía
+     * el banner y los botones inferiores. El padding va en la raíz,
+     * así el fragmento y el banner quedan dentro del área segura
+     * sin rediseñar ninguna pantalla.
+     */
+    private fun applySystemBarInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
     private fun refreshAdsVisibility() {
