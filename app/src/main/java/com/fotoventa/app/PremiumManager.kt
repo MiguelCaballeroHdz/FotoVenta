@@ -7,6 +7,7 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
@@ -38,7 +39,15 @@ class PremiumManager(
 
     private val billingClient: BillingClient = BillingClient.newBuilder(appContext)
         .setListener(this)
-        .enablePendingPurchases()
+        // Billing 8+ eliminó enablePendingPurchases() sin argumentos.
+        // Premium es compra única, así que se habilitan solo productos
+        // de una sola vez; no se habilitan planes prepagados ni
+        // suscripciones porque FotoVenta no vende suscripciones.
+        .enablePendingPurchases(
+            PendingPurchasesParams.newBuilder()
+                .enableOneTimeProducts()
+                .build()
+        )
         .build()
 
     fun isPremium(): Boolean = try {
@@ -100,8 +109,10 @@ class PremiumManager(
                         .build()
                 )
             ).build()
-        billingClient.queryProductDetailsAsync(params) { result, detailsList ->
-            val product = detailsList.firstOrNull()
+        billingClient.queryProductDetailsAsync(params) { result, queryResult ->
+            // Billing 8+ entrega QueryProductDetailsResult; la lista
+            // de productos vive dentro de ese resultado.
+            val product = queryResult.productDetailsList.firstOrNull()
             if (result.responseCode != BillingClient.BillingResponseCode.OK || product == null) {
                 onError("No se pudo cargar la compra, inténtalo de nuevo")
                 return@queryProductDetailsAsync
@@ -133,10 +144,7 @@ class PremiumManager(
             if (result.responseCode != BillingClient.BillingResponseCode.OK) {
                 return@queryPurchasesAsync
             }
-            val owned = purchases.filter {
-                it.products.contains(PRODUCT_ID) &&
-                    it.purchaseState == Purchase.PurchaseState.PURCHASED
-            }
+            val owned = purchases.filter { it.isPremiumPurchased() }
             setPremium(owned.isNotEmpty())
             owned.forEach { acknowledgeIfNeeded(it) }
             if (owned.isNotEmpty()) onPurchaseConfirmed()
@@ -146,12 +154,9 @@ class PremiumManager(
     override fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
-                val owned = purchases.orEmpty().filter {
-                    it.products.contains(PRODUCT_ID) &&
-                        it.purchaseState == Purchase.PurchaseState.PURCHASED
-                }
+                val owned = purchases.orEmpty().filter { it.isPremiumPurchased() }
                 val pending = purchases.orEmpty().any {
-                    it.products.contains(PRODUCT_ID) &&
+                    it.productsList.any { product -> product.productId == PRODUCT_ID } &&
                         it.purchaseState == Purchase.PurchaseState.PENDING
                 }
                 when {
@@ -172,6 +177,13 @@ class PremiumManager(
                 onError("No se pudo completar la compra, inténtalo de nuevo")
         }
     }
+
+    private fun Purchase.isPremiumPurchased(): Boolean =
+        PremiumPurchaseLogic.isPurchasedProduct(
+            productIds = productsList.map { it.productId },
+            purchaseState = purchaseState,
+            expectedProductId = PRODUCT_ID
+        )
 
     /**
      * Play exige reconocer la compra única; sin reconocimiento, Google
