@@ -19,6 +19,11 @@ import java.io.FileOutputStream
 /** Compartir / copiar / guardar (SPEC-05). Nada se sube a ningún servidor. */
 object ShareHelper {
 
+    /**
+     * Abre WhatsApp con foto + texto. Devuelve false si WhatsApp no
+     * está instalado, para que la UI avise y ofrezca Copiar (SPEC-05);
+     * el aviso lo pone quien llama, aquí no se duplica.
+     */
     fun shareToWhatsApp(context: Context, photoUri: Uri?, text: String): Boolean {
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/*"
@@ -33,7 +38,6 @@ object ShareHelper {
             context.startActivity(intent)
             true
         } catch (_: Exception) {
-            Toast.makeText(context, "WhatsApp no está instalado", Toast.LENGTH_SHORT).show()
             false
         }
     }
@@ -44,12 +48,21 @@ object ShareHelper {
         Toast.makeText(context, "Texto copiado", Toast.LENGTH_SHORT).show()
     }
 
-    /** Guarda una imagen del anuncio completo (foto + texto) en la galería. */
+    /**
+     * Guarda una imagen del anuncio completo (foto + texto) en la
+     * galería. Solo avisa éxito si la imagen quedó escrita de verdad;
+     * cualquier fallo avisa «No se pudo guardar la imagen» y no deja
+     * un archivo vacío en la galería.
+     */
     fun saveAdImage(context: Context, view: View, fileName: String): Uri? {
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        view.draw(canvas)
+        if (view.width <= 0 || view.height <= 0) {
+            Toast.makeText(context, "No se pudo guardar la imagen", Toast.LENGTH_SHORT).show()
+            return null
+        }
         return try {
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            view.draw(canvas)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
@@ -61,9 +74,14 @@ object ShareHelper {
                 }
                 val uri = context.contentResolver.insert(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
-                ) ?: return null
-                context.contentResolver.openOutputStream(uri)?.use {
+                ) ?: throw IllegalStateException("MediaStore sin uri")
+                val written = context.contentResolver.openOutputStream(uri)?.use {
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                } ?: false
+                if (!written) {
+                    // No dejar una imagen vacía en la galería.
+                    context.contentResolver.delete(uri, null, null)
+                    throw IllegalStateException("No se escribió la imagen")
                 }
                 Toast.makeText(context, "Imagen guardada en galería", Toast.LENGTH_SHORT).show()
                 uri
@@ -75,7 +93,13 @@ object ShareHelper {
                 )
                 if (!dir.exists()) dir.mkdirs()
                 val file = File(dir, fileName)
-                FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                val written = FileOutputStream(file).use {
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                }
+                if (!written) {
+                    file.delete()
+                    throw IllegalStateException("No se escribió la imagen")
+                }
                 Toast.makeText(context, "Imagen guardada en galería", Toast.LENGTH_SHORT).show()
                 Uri.fromFile(file)
             }
