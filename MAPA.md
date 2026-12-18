@@ -1,5 +1,7 @@
 # MAPA — FotoVenta
 
+EN CURSO: corrección OCR prueba POCO 2026-12-17 (texto literal, revisión editable, aviso de anuncio incompleto) — segundo agente — 2026-12-17
+
 ## Adenda tramo #3 (2026-12-17)
 
 - Tramo #3 (este PR): errores y límite diario — el contador diario no
