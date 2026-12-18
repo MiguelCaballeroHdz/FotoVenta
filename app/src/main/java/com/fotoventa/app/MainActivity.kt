@@ -19,6 +19,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
+    /** Evita doble toque en Generar: un anuncio, un registro en el contador. */
+    private var generationInProgress = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -28,11 +31,24 @@ class MainActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this)[FotoVentaViewModel::class.java]
         limitManager = LimitManager(this)
         adManager = AdManager(this).also { it.init() }
-        premiumManager = PremiumManager(this) { refreshAdsVisibility() }
+        premiumManager = PremiumManager(
+            this,
+            onPurchaseConfirmed = { refreshAdsVisibility() },
+            onError = { message ->
+                runOnUiThread {
+                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        )
         premiumManager.startConnection { refreshAdsVisibility() }
 
         refreshAdsVisibility()
         if (savedInstanceState == null) {
+            // Sesión nueva: ninguna foto está en uso todavía, así que es
+            // seguro borrar las fotos viejas de la caché (en segundo plano).
+            Thread {
+                PhotoCacheCleaner.cleanOldPhotos(java.io.File(cacheDir, "fotos"))
+            }.start()
             showFragment(CameraFragment.newInstance(CameraFragment.STEP_CAR), addToBackStack = false)
         }
     }
@@ -83,23 +99,42 @@ class MainActivity : AppCompatActivity() {
      * Si se llegó al límite en gratis, muestra el interstitial y concede 1 extra.
      */
     fun attemptGenerate() {
+        if (generationInProgress) return
         if (!viewModel.hasMinimumToGenerate()) {
             Toast.makeText(this, "Agrega al menos precio o descripción", Toast.LENGTH_SHORT).show()
             return
         }
+        generationInProgress = true
         val premium = premiumManager.isPremium()
         if (limitManager.canGenerate(premium)) {
-            limitManager.recordGeneration(premium)
-            showFragment(ResultFragment())
+            if (limitManager.tryRecordGeneration(premium)) {
+                showFragment(ResultFragment())
+            } else {
+                generationInProgress = false
+                Toast.makeText(
+                    this,
+                    "No se pudo generar el anuncio, inténtalo de nuevo",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         } else {
             adManager.showInterstitial(
                 activity = this,
                 onShown = {
-                    limitManager.grantExtra()
-                    limitManager.recordGeneration(premium)
-                    showFragment(ResultFragment())
+                    // El ad visto paga 1 anuncio extra (SPEC-03).
+                    if (limitManager.tryRecordGenerationAfterAd()) {
+                        showFragment(ResultFragment())
+                    } else {
+                        generationInProgress = false
+                        Toast.makeText(
+                            this,
+                            "No se pudo generar el anuncio, inténtalo de nuevo",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 },
                 onNotAvailable = {
+                    generationInProgress = false
                     Toast.makeText(
                         this,
                         "No se pudo cargar el anuncio, inténtalo de nuevo",
@@ -108,6 +143,11 @@ class MainActivity : AppCompatActivity() {
                 }
             )
         }
+    }
+
+    /** El anuncio ya se mostró: el siguiente Generar vuelve a contar. */
+    fun onResultShown() {
+        generationInProgress = false
     }
 
     fun buyPremium() = premiumManager.launchPurchase(this)

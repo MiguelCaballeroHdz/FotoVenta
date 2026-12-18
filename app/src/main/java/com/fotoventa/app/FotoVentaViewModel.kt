@@ -17,24 +17,17 @@ class FotoVentaViewModel : ViewModel() {
     var whatsapp: String = ""
     var descripcion: String = ""
 
-    /** Texto del anuncio, formato exacto de SPEC-05. Campos vacíos no aparecen. */
-    fun buildAdText(isPremium: Boolean): String {
-        val lines = mutableListOf<String>()
-        if (marcaModelo.isNotBlank()) lines += "🚗 $marcaModelo"
-        if (precio.isNotBlank()) lines += "💰 Precio: $$precio"
-        if (ubicacion.isNotBlank()) lines += "📍 Ubicación: $ubicacion"
-        if (km.isNotBlank()) lines += "🛣️ Kilometraje: $km km"
-        if (whatsapp.isNotBlank()) lines += "📱 WhatsApp: $whatsapp"
-        if (descripcion.isNotBlank()) {
-            lines += ""
-            lines += descripcion.trim()
-        }
-        if (!isPremium) {
-            lines += ""
-            lines += "Hecho con FotoVenta"
-        }
-        return lines.joinToString("\n")
-    }
+    /** Texto del anuncio, formato exacto de SPEC-05 (ver AdTextBuilder). */
+    fun buildAdText(isPremium: Boolean): String = AdTextBuilder.build(
+        marcaModelo = marcaModelo,
+        anio = anio,
+        precio = precio,
+        ubicacion = ubicacion,
+        km = km,
+        whatsapp = whatsapp,
+        descripcion = descripcion,
+        isPremium = isPremium
+    )
 
     fun hasMinimumToGenerate(): Boolean =
         precio.isNotBlank() || descripcion.isNotBlank() || marcaModelo.isNotBlank()
