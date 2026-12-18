@@ -82,7 +82,12 @@ class CameraFragment : Fragment() {
 
         binding.buttonSkip.setOnClickListener { onSkip() }
         binding.buttonCapture.setOnClickListener { takePhoto() }
-        binding.buttonRetake.setOnClickListener { showPreview(false) }
+        binding.buttonRetake.setOnClickListener {
+            // La foto descartada no se queda ocupando caché.
+            photoFile?.delete()
+            photoFile = null
+            showPreview(false)
+        }
         binding.buttonUsePhoto.setOnClickListener { onPhotoConfirmed() }
 
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
@@ -159,6 +164,8 @@ class CameraFragment : Fragment() {
                 }
 
                 override fun onError(exception: ImageCaptureException) {
+                    // No dejar el archivo parcial en la caché.
+                    file.delete()
                     Toast.makeText(requireContext(), "No se pudo tomar la foto", Toast.LENGTH_SHORT).show()
                 }
             }

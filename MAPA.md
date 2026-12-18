@@ -17,50 +17,44 @@ los demás proyectos.
 - Plan semanal: `~/workspace/goals/fotoventa-app-delivery/files/PLAN-SEMANAL.md`
 - Checklist sesión sáb 12 dic: `~/workspace/goals/fotoventa-app-delivery/files/CHECKLIST-SABADO-12-DIC.md`
 
-## Estado actual (2026-12-11)
+## Estado actual (2026-12-17)
 
 > EN CURSO: re-resolución cadena #2→#6 — segundo agente — 2026-12-17
-
 
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
-  en la rama `fix/icono-nuevo`, **sin fusionar**.
+  en la rama `fix/icono-nuevo`, **sin fusionar** (su destino lo decide
+  Miguel antes de la versión firmada).
 - **Flujo completo de 3 fotos sin probar** todavía.
-- Paquete seguro (2026-12-11, segundo agente) en la rama
-  `segundo-agente/paquete-seguro-2026-12-11`, PR #1 abierto y **sin
-  fusionar**: el año sale en el título del anuncio, limpieza de fotos
-  viejas de la caché y primeras pruebas automáticas. Pruebas escritas
-  pero **sin correr** (ver reporte); nada probado en PC/POCO.
-- Robustez de lectura de foto (2026-12-11, segundo agente) en la rama
-  `segundo-agente/ocr-robusto-2026-12-11`, PR abierto y **sin fusionar**,
-  detrás del PR #1 en la fila: la extracción OCR ya no confunde
-  kilometraje/WhatsApp con precio, el año respeta el rango de SPEC-02,
-  el texto corregido manda sobre la lectura original y la segunda hoja
-  suma a la descripción sin borrar la primera. Pruebas escritas pero
-  **sin correr** (ver reporte); nada probado en PC/POCO.
-- Corrección de calidad OCR (2026-12-14, segundo agente) en la misma
-  rama del PR #2, tras la prueba de Miguel en su POCO ("cambia letras
-  y no se entienden algunas frases"): captura a calidad máxima con
-  enfoque al tocar, foto enderezada por EXIF y a tamaño útil, dos
-  pasadas de OCR (original y alto contraste si la primera sale
-  dudosa), texto armado en orden de lectura por renglón/columna y
-  limpieza prudente de confusiones típicas (O por 0 en números,
-  acentos del vocabulario de la hoja) sin inventar datos. Miguel
-  probará en persona antes de dar el producto a probadores; nada
-  probado todavía en PC/POCO (ver reporte 2026-12-14).
+- Paquete seguro **fusionado**: Miguel fusionó el PR #1 el 2026-12-15
+  (main dd50db4): el año sale en el título del anuncio, limpieza de
+  fotos viejas de la caché y primeras pruebas automáticas.
+- Cadena #2→#6 re-resuelta contra main dd50db4 (2026-12-17, tras la
+  decisión de Miguel de re-resolver ya aceptando que la punta se
+  mueve): fila de fusión #2→#3→#4→#5→#6. Tramo #2 (este PR):
+  robustez de lectura de foto y corrección de calidad OCR intactas
+  (captura a calidad máxima con enfoque al tocar, foto enderezada por
+  EXIF y a tamaño útil, dos pasadas de OCR, texto en orden de lectura
+  y limpieza prudente sin inventar datos); el traslape con el PR #1
+  en CameraFragment se resolvió conservando ambas cosas (la limpieza
+  de caché del #1 sobre la captura corregida del #2). Pruebas escritas
+  pero **sin correr** en PC/POCO; nada probado en PC/POCO.
 - Sesiones semanales: sábados 11:00.
 
 ## Siguiente paso
 
-Miguel empaqueta e instala en su POCO la rama del PR #2 corregida
-(2026-12-14) y hace su prueba personal de OCR: letras correctas en
-las frases de la hoja, acentos, precio/kilometraje/año/WhatsApp sin
-cruces y frase completa entendible. Solo si pasa su filtro, el
-producto se comparte para revisión de grupo; el reclutamiento de
-probadores sigue en pausa hasta ese filtro. La fusión sigue en orden
-(PR #1 primero; las pruebas del #2 usan su dependencia) y la
-decisión Tomar/Subir sigue sin tocarse.
+Miguel hace su filtro personal de OCR sobre la punta nueva de esta rama
+(la punta se movió con la re-resolución; el texto para opencode vigente
+apunta a la punta nueva): empaqueta e instala en su POCO y prueba con
+la misma hoja que falló el 2026-12-14 (letras correctas, acentos,
+precio/kilometraje/año/WhatsApp sin cruces, frases entendibles en
+orden, luz mala y enfoque al tocar). Solo si pasa su filtro se comparte
+para revisión de grupo y se retoma el reclutamiento de probadores; si
+no pasa, se corrige sobre la punta nueva con su ejemplo. Después del
+filtro: gates por tramo y fusión en orden #2→#3→#4→#5→#6 (fusionar
+uno, esperar el reacomodo y limpio del siguiente, luego el que sigue).
+La decisión Tomar/Subir sigue sin tocarse.
 
 ## Pendientes de Miguel
 
