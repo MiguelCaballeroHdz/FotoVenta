@@ -17,19 +17,26 @@ los demás proyectos.
 - Plan semanal: `~/workspace/goals/fotoventa-app-delivery/files/PLAN-SEMANAL.md`
 - Checklist sesión sáb 12 dic: `~/workspace/goals/fotoventa-app-delivery/files/CHECKLIST-SABADO-12-DIC.md`
 
-## Estado actual (2026-12-17)
-
-> EN CURSO: re-resolución cadena #2→#6 — segundo agente — 2026-12-17
+## Estado actual (2026-12-11)
 
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
-  en la rama `fix/icono-nuevo`, **sin fusionar** (su destino lo decide
-  Miguel antes de la versión firmada).
+  en la rama `fix/icono-nuevo`, **sin fusionar**.
 - **Flujo completo de 3 fotos sin probar** todavía.
-- Paquete seguro **fusionado**: Miguel fusionó el PR #1 el 2026-12-15
-  (main dd50db4): el año sale en el título del anuncio, limpieza de
-  fotos viejas de la caché y primeras pruebas automáticas.
+- Paquete seguro (2026-12-11, segundo agente) en la rama
+  `segundo-agente/paquete-seguro-2026-12-11`, PR #1 abierto y **sin
+  fusionar**: el año sale en el título del anuncio, limpieza de fotos
+  viejas de la caché y primeras pruebas automáticas. Pruebas escritas
+  pero **sin correr** (ver reporte); nada probado en PC/POCO.
+- Sesiones semanales: sábados 11:00.
+
+### Estado de la cadena (2026-12-17)
+
+> EN CURSO: re-resolución cadena #2→#6 — segundo agente — 2026-12-17
+
+- El PR #1 ya **fusionó** el 2026-12-15 (main dd50db4); la bullet de
+  arriba quedó superada por esta nota.
 - Cadena #2→#6 re-resuelta contra main dd50db4 (2026-12-17, tras la
   decisión de Miguel de re-resolver ya aceptando que la punta se
   mueve): fila de fusión #2→#3→#4→#5→#6. Tramo #2 (este PR):
@@ -40,9 +47,21 @@ los demás proyectos.
   en CameraFragment se resolvió conservando ambas cosas (la limpieza
   de caché del #1 sobre la captura corregida del #2). Pruebas escritas
   pero **sin correr** en PC/POCO; nada probado en PC/POCO.
-- Sesiones semanales: sábados 11:00.
+
 
 ## Siguiente paso
+
+Miguel revisa el PR #1 (paquete seguro) y decide: continuar / esperar /
+revisarlo antes de fusionar. En la sesión del sábado 11:00 con la
+checklist: correr las pruebas automáticas y el build en PC (verificar el
+ícono nuevo) y las 3 pruebas en el POCO en orden (solo foto del carro +
+texto manual → anuncio, revisando que el año salga en el título; flujo
+completo 3 fotos con OCR de hoja impresa y manuscrita; compartir por
+WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
+1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
+
+
+### Siguiente paso vigente (2026-12-17)
 
 Miguel hace su filtro personal de OCR sobre la punta nueva de esta rama
 (la punta se movió con la re-resolución; el texto para opencode vigente
@@ -54,7 +73,8 @@ para revisión de grupo y se retoma el reclutamiento de probadores; si
 no pasa, se corrige sobre la punta nueva con su ejemplo. Después del
 filtro: gates por tramo y fusión en orden #2→#3→#4→#5→#6 (fusionar
 uno, esperar el reacomodo y limpio del siguiente, luego el que sigue).
-La decisión Tomar/Subir sigue sin tocarse.
+La decisión Tomar/Subir sigue sin tocarse. El «Siguiente paso» de
+arriba (revisión del PR #1) quedó superado por la fusión del #1.
 
 ## Pendientes de Miguel
 
@@ -106,49 +126,6 @@ La decisión Tomar/Subir sigue sin tocarse.
 **Modo automático (2026-12-11):** el segundo agente, al reiniciarse su contador semanal de tokens, arranca leyendo MAPA-GENERAL.md y este MAPA, toma el siguiente encargo de la cola (1) GPS Quest slice 4, 2) El-ingenioso-prompt Sprint 2, 3) FotoVenta tras la prueba POCO del sáb 12 dic y la decisión Tomar/Subir) y trabaja sin esperar orden nueva; al 90% de sus tokens hace cierre seguro, deja reporte completo y se duerme hasta su siguiente reinicio. Aprobaciones y merges siguen siendo de Miguel.
 
 ## Reportes de sesión
-
-Formato de cada reporte:
-
-```
-### AAAA-MM-DD — <agente>
-- Hecho:
-- Verificado (y cómo):
-- Pendiente:
-- No probado:
-```
-
-### 2026-12-11 — segundo agente (paquete seguro, PR #1)
-- Hecho: paquete seguro elegido por Miguel, en rama
-  `segundo-agente/paquete-seguro-2026-12-11` con PR #1, un commit por
-  cambio lógico y candado puesto al empezar y retirado al cerrar.
-  (1) El año sale en el título del anuncio según SPEC-05: aparece aunque
-  no haya marca/modelo y no se duplica si ya iba en ese campo; el texto
-  del anuncio se movió a lógica pura y probable, sin cambiar formato,
-  emojis, orden ni leyenda. (2) Limpieza de caché: al arrancar sesión
-  nueva se borran en segundo plano las fotos propias de la caché interna
-  con más de 7 días; al retomar, la foto descartada se borra en el
-  momento y una captura fallida no deja archivo parcial. (3) Primeras
-  pruebas automáticas del proyecto (texto del anuncio y limpieza), con
-  JUnit solo como dependencia de pruebas, justificado en el PR.
-  No se tocó la decisión Tomar/Subir, ni SPEC-01, ni la UI.
-- Verificado (y cómo): lectura completa de MAPA-GENERAL.md y de este
-  MAPA antes de tocar código (sin candado ajeno, sin reportes ni notas
-  de revisión previos); inspección del repo real (no había pruebas
-  automáticas; el campo año existía pero no se imprimía en el anuncio;
-  las fotos de caché nunca se borraban); chequeo estático local de
-  llaves/paréntesis en todos los archivos Kotlin y espejo de la lógica
-  del título con los casos de la prueba; PR #1 leído de vuelta tras
-  abrirlo.
-- Pendiente: que Miguel revise el PR #1 y decida continuar / esperar /
-  revisarlo antes de fusionar; correr las pruebas automáticas y el
-  build en su PC; prueba de campo del flujo de 3 fotos en el POCO y
-  decisión Tomar/Subir, ambas sin tocar. Nota: al repo le falta el jar
-  del wrapper de Gradle (ya venía así); no se agregó porque es binario
-  y no entra por la vía de subida usada.
-- No probado: las pruebas automáticas **no se corrieron** en la VM del
-  segundo agente (sin Java ni SDK de Android ahí); nada está probado en
-  la PC ni en el POCO de Miguel. La limpieza de caché y el año en el
-  anuncio se confirman recién con build + POCO.
 
 ### 2026-12-11 — segundo agente (robustez de lectura de foto / OCR)
 - Hecho: slice elegido por estar desbloqueado, no depender de la
@@ -260,6 +237,49 @@ Formato de cada reporte:
   POCO de Miguel: la calidad real de lectura (impresa y manuscrita,
   luz, enfoque) se confirma recién en su prueba personal.
 
+Formato de cada reporte:
+
+```
+### AAAA-MM-DD — <agente>
+- Hecho:
+- Verificado (y cómo):
+- Pendiente:
+- No probado:
+```
+
+### 2026-12-11 — segundo agente (paquete seguro, PR #1)
+- Hecho: paquete seguro elegido por Miguel, en rama
+  `segundo-agente/paquete-seguro-2026-12-11` con PR #1, un commit por
+  cambio lógico y candado puesto al empezar y retirado al cerrar.
+  (1) El año sale en el título del anuncio según SPEC-05: aparece aunque
+  no haya marca/modelo y no se duplica si ya iba en ese campo; el texto
+  del anuncio se movió a lógica pura y probable, sin cambiar formato,
+  emojis, orden ni leyenda. (2) Limpieza de caché: al arrancar sesión
+  nueva se borran en segundo plano las fotos propias de la caché interna
+  con más de 7 días; al retomar, la foto descartada se borra en el
+  momento y una captura fallida no deja archivo parcial. (3) Primeras
+  pruebas automáticas del proyecto (texto del anuncio y limpieza), con
+  JUnit solo como dependencia de pruebas, justificado en el PR.
+  No se tocó la decisión Tomar/Subir, ni SPEC-01, ni la UI.
+- Verificado (y cómo): lectura completa de MAPA-GENERAL.md y de este
+  MAPA antes de tocar código (sin candado ajeno, sin reportes ni notas
+  de revisión previos); inspección del repo real (no había pruebas
+  automáticas; el campo año existía pero no se imprimía en el anuncio;
+  las fotos de caché nunca se borraban); chequeo estático local de
+  llaves/paréntesis en todos los archivos Kotlin y espejo de la lógica
+  del título con los casos de la prueba; PR #1 leído de vuelta tras
+  abrirlo.
+- Pendiente: que Miguel revise el PR #1 y decida continuar / esperar /
+  revisarlo antes de fusionar; correr las pruebas automáticas y el
+  build en su PC; prueba de campo del flujo de 3 fotos en el POCO y
+  decisión Tomar/Subir, ambas sin tocar. Nota: al repo le falta el jar
+  del wrapper de Gradle (ya venía así); no se agregó porque es binario
+  y no entra por la vía de subida usada.
+- No probado: las pruebas automáticas **no se corrieron** en la VM del
+  segundo agente (sin Java ni SDK de Android ahí); nada está probado en
+  la PC ni en el POCO de Miguel. La limpieza de caché y el año en el
+  anuncio se confirman recién con build + POCO.
+
 ## Notas de revisión
 
 Miguel y el agente principal dejan aquí, con fecha, la revisión de cada
@@ -276,4 +296,3 @@ Formato de cada nota:
 ```
 
 (Sin notas todavía.)
-
