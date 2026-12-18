@@ -2,6 +2,7 @@ package com.fotoventa.app
 
 import android.app.Activity
 import android.content.Context
+import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -23,6 +24,7 @@ class AdManager(private val context: Context) {
 
     private var interstitial: InterstitialAd? = null
     private var interstitialReady = false
+    private var interstitialShowing = false
 
     fun init() {
         MobileAds.initialize(context)
@@ -47,6 +49,8 @@ class AdManager(private val context: Context) {
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    // Sin anuncio cargado no se regala el extra (SPEC-03):
+                    // showInterstitial avisa y el usuario puede reintentar.
                     interstitial = null
                     interstitialReady = false
                 }
@@ -55,32 +59,41 @@ class AdManager(private val context: Context) {
     }
 
     /**
-     * Muestra el interstitial al llegar al límite. Llama a onDone en ambos
-     * casos (visto o no cargado) para que la UI pueda avisar y reintentar;
-     * el extra solo se concede cuando el ad se mostró y se cerró.
+     * Muestra el interstitial al llegar al límite. Llama exactamente un
+     * callback: onShown si el ad se mostró y se cerró (solo ahí se
+     * concede el extra), onNotAvailable si no había ad, si falló al
+     * mostrarse o si ya hay uno en pantalla, para que la UI avise
+     * «No se pudo cargar el anuncio, inténtalo de nuevo» (SPEC-03).
      */
     fun showInterstitial(activity: Activity, onShown: () -> Unit, onNotAvailable: () -> Unit) {
         val ad = interstitial
-        if (ad == null || !interstitialReady) {
-            loadInterstitial()
+        if (ad == null || !interstitialReady || interstitialShowing ||
+            activity.isFinishing || activity.isDestroyed
+        ) {
+            if (!interstitialShowing) loadInterstitial()
             onNotAvailable()
             return
         }
+        interstitialShowing = true
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
-                interstitial = null
-                interstitialReady = false
-                loadInterstitial()
+                finishShowing()
                 onShown()
             }
 
-            override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
-                interstitial = null
-                interstitialReady = false
-                loadInterstitial()
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                finishShowing()
                 onNotAvailable()
             }
         }
         ad.show(activity)
+    }
+
+    /** El interstitial es de un solo uso: se descarta y se precarga otro. */
+    private fun finishShowing() {
+        interstitial = null
+        interstitialReady = false
+        interstitialShowing = false
+        loadInterstitial()
     }
 }

@@ -5,6 +5,22 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Firma de release opcional y local: solo se activa si Miguel crea
+// keystore.properties en la raíz del proyecto (ignorado por git).
+// Sin ese archivo, el build de depuración no cambia y release queda
+// sin firmar. La llave y las contraseñas nunca van en el repo.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = java.util.Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+val releaseStoreFile = keystoreProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { rootProject.file(it) }
+val hasReleaseSigning = releaseStoreFile?.exists() == true &&
+    listOf("storePassword", "keyAlias", "keyPassword")
+        .all { !keystoreProperties.getProperty(it).isNullOrBlank() }
+
 android {
     namespace = "com.fotoventa.app"
     compileSdk = 36
@@ -19,8 +35,22 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -83,4 +113,7 @@ dependencies {
     // Play Billing (compra única fotoventa_premium_299). Play ya no
     // acepta Billing 7; 9.2.1 es la estable verificada para este slice.
     implementation("com.android.billingclient:billing-ktx:9.2.1")
+
+    // Pruebas automáticas locales (app/src/test). Solo para probar; no va en la app.
+    testImplementation("junit:junit:4.13.2")
 }
