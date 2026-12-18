@@ -62,4 +62,7 @@ dependencies {
 
     // Play Billing (compra única fotoventa_premium_299)
     implementation("com.android.billingclient:billing-ktx:7.0.0")
+
+    // Pruebas automáticas locales (app/src/test). Solo para probar; no va en la app.
+    testImplementation("junit:junit:4.13.2")
 }

@@ -41,6 +41,11 @@ class MainActivity : AppCompatActivity() {
 
         refreshAdsVisibility()
         if (savedInstanceState == null) {
+            // Sesión nueva: ninguna foto está en uso todavía, así que es
+            // seguro borrar las fotos viejas de la caché (en segundo plano).
+            Thread {
+                PhotoCacheCleaner.cleanOldPhotos(java.io.File(cacheDir, "fotos"))
+            }.start()
             showFragment(CameraFragment.newInstance(CameraFragment.STEP_CAR), addToBackStack = false)
         }
     }
