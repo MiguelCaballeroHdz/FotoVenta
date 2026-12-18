@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.fotoventa.app.databinding.FragmentResultBinding
 
@@ -22,6 +23,7 @@ class ResultFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val activity = requireActivity() as MainActivity
+        activity.onResultShown()
         val vm = activity.viewModel
         val isPremium = activity.premiumManager.isPremium()
         val adText = vm.buildAdText(isPremium)
@@ -30,7 +32,17 @@ class ResultFragment : Fragment() {
         binding.textAd.text = adText
 
         binding.buttonShareWhatsapp.setOnClickListener {
-            ShareHelper.shareToWhatsApp(requireContext(), vm.carPhotoUri, adText)
+            val shared = ShareHelper.shareToWhatsApp(requireContext(), vm.carPhotoUri, adText)
+            if (!shared) {
+                // SPEC-05: avisar y ofrecer Copiar.
+                AlertDialog.Builder(requireContext())
+                    .setMessage("WhatsApp no está instalado")
+                    .setPositiveButton("Copiar") { _, _ ->
+                        ShareHelper.copyText(requireContext(), adText)
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
         }
         binding.buttonCopy.setOnClickListener {
             ShareHelper.copyText(requireContext(), adText)
