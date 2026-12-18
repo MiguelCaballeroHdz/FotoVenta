@@ -96,13 +96,12 @@ los demás proyectos.
 
 ### Estado de la cadena (2026-12-17)
 
-> EN CURSO: re-resolución cadena #2→#6 — segundo agente — 2026-12-17
-
 - El PR #1 ya **fusionó** el 2026-12-15 (main dd50db4); la bullet de
   arriba quedó superada por esta nota.
-- Cadena #2→#6 re-resuelta contra main dd50db4 (2026-12-17, tras la
-  decisión de Miguel de re-resolver ya aceptando que la punta se
-  mueve): fila de fusión #2→#3→#4→#5→#6. Tramo #2 (este PR):
+- Cadena #2→#6 **re-resuelta** contra main dd50db4 (2026-12-17, tras
+  la decisión de Miguel de re-resolver ya aceptando que la punta se
+  mueve): fila de fusión #2→#3→#4→#5→#6, cada tramo con historia
+  compartida con su base y diff solo de su tramo. Tramo #2:
   robustez de lectura de foto y corrección de calidad OCR intactas
   (captura a calidad máxima con enfoque al tocar, foto enderezada por
   EXIF y a tamaño útil, dos pasadas de OCR, texto en orden de lectura
@@ -361,8 +360,7 @@ arriba (revisión del PR #1) quedó superado por la fusión del #1.
   encima Billing 9 del #6; el bloque de firma del #4 queda en
   build.gradle.kts junto a Billing 9.2.1 y JUnit. La auditoría de
   Saul (tramo #5) quedó intacta. Candado puesto al empezar y
-  retirado al cerrar (la línea del candado se retira en el commit
-  final de este tramo).
+  retirado al cerrar.
 - Verificado (y cómo): fusiones locales simuladas tramo por tramo
   contra su base actualizada antes de empujar; árbol final de cada
   tramo comparado contra el árbol verificado en local; lectura en
