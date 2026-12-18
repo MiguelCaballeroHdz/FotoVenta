@@ -19,6 +19,8 @@ los demás proyectos.
 
 ## Estado actual (2026-12-11)
 
+> EN CURSO: re-resolución cadena #2→#6 — segundo agente — 2026-12-17
+
 
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
