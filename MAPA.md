@@ -109,6 +109,14 @@ los demás proyectos.
   en CameraFragment se resolvió conservando ambas cosas (la limpieza
   de caché del #1 sobre la captura corregida del #2). Pruebas escritas
   pero **sin correr** en PC/POCO; nada probado en PC/POCO.
+- Tramo #7 (2026-12-17, revista 20:30): corrección de la prueba en
+  POCO de Miguel de ese día («se envía bien, pero los textos no los
+  pone como son»): texto literal sin sustituciones silenciosas,
+  revisión editable con renglones dudosos marcados y sugerencias
+  que el usuario aplica, teléfono detectado solo con confirmación
+  y aviso de anuncio incompleto antes de generar y de enviar.
+  Fila vigente: #2→#3→#4→#5→#6→#7. Pruebas nuevas escritas, sin
+  correr en PC/POCO; nada probado en PC/POCO.
 
 
 ## Siguiente paso
@@ -125,18 +133,23 @@ WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 
 ### Siguiente paso vigente (2026-12-17)
 
-Miguel hace su filtro personal de OCR sobre la punta nueva de esta rama
-(la punta se movió con la re-resolución; el texto para opencode vigente
-apunta a la punta nueva): empaqueta e instala en su POCO y prueba con
-la misma hoja que falló el 2026-12-14 (letras correctas, acentos,
-precio/kilometraje/año/WhatsApp sin cruces, frases entendibles en
-orden, luz mala y enfoque al tocar). Solo si pasa su filtro se comparte
-para revisión de grupo y se retoma el reclutamiento de probadores; si
-no pasa, se corrige sobre la punta nueva con su ejemplo. Después del
-filtro: gates por tramo y fusión en orden #2→#3→#4→#5→#6 (fusionar
-uno, esperar el reacomodo y limpio del siguiente, luego el que sigue).
-La decisión Tomar/Subir sigue sin tocarse. El «Siguiente paso» de
-arriba (revisión del PR #1) quedó superado por la fusión del #1.
+Miguel hace su filtro personal de OCR sobre la punta del tramo #7
+(texto literal y revisión editable): empaqueta e instala en su POCO
+y prueba con la misma hoja que falló el 2026-12-14 y con la foto del
+vidrio del 2026-12-17 (letras como son, renglones dudosos marcados,
+sugerencias que él aplica, teléfono solo si confirma usarlo, aviso
+si el anuncio sale incompleto, precio/kilometraje/año/WhatsApp sin
+cruces, frases entendibles en orden, luz mala y enfoque al tocar).
+Solo si pasa su filtro se comparte para revisión de grupo y se
+retoma el reclutamiento de probadores; si no pasa, se corrige sobre
+la punta del #7 con su ejemplo. Después del filtro: gates por tramo
+y fusión en orden #2→#3→#4→#5→#6→#7 (fusionar uno, esperar el
+reacomodo y limpio del siguiente, luego el que sigue). Bloqueos de
+Miguel que siguen: LICENSE del repo, revisión corta de Saul del #6,
+destino de la rama del ícono, jar del wrapper de Gradle, lint
+completo en su PC y las tres respuestas de firma. La decisión
+Tomar/Subir sigue sin tocarse. El «Siguiente paso» de arriba
+(revisión del PR #1) quedó superado por la fusión del #1.
 
 ## Pendientes de Miguel
 
@@ -569,6 +582,67 @@ Formato de cada reporte:
   segundo agente (sin Java ni SDK de Android ahí); nada está probado en
   la PC ni en el POCO de Miguel. La limpieza de caché y el año en el
   anuncio se confirman recién con build + POCO.
+
+### 2026-12-17 — segundo agente (tramo #7: OCR literal y revisión editable)
+- Hecho: tramo nuevo apilado sobre la punta del #6, sin reescribir
+  los tramos #2→#6 ya limpios, atendiendo la corrección de Saul de
+  la prueba en POCO de Miguel del 2026-12-17 15:01 y su revisión de
+  las 20:00. Candado puesto al empezar y retirado al cerrar.
+  (1) Texto literal: la pantalla de revisión muestra el texto tal
+  cual lo leyó el OCR; la limpieza prudente del tramo #2 ya no
+  sustituye palabras en silencio y ahora produce sugerencias
+  visibles («transrnision» → «transmisión») que el usuario aplica
+  con «Usar» o descarta; la limpieza solo sigue trabajando por
+  dentro para proponer campos. (2) Revisión editable real: los
+  renglones de baja confianza se marcan en amarillo con subrayado,
+  la pantalla resume qué campos detectó y cuáles no, y si el
+  usuario toca «El texto está bien» con marcas sin revisar, un
+  aviso lo dice antes de seguir (nunca bloquea; si ya editó el
+  texto, sigue directo). La ayuda en pantalla pide borrar lo que
+  no sea de la venta (calcomanías o letreros de la foto) para que
+  no se mezcle con los datos. (3) Teléfono con confirmación: el
+  número detectado en la foto ya no llena el campo solo; la
+  pantalla pregunta «¿Usarlo como WhatsApp?» y solo entra al
+  anuncio si el usuario confirma. Sin placa ni teléfono en ningún
+  registro. (4) Aviso de anuncio incompleto: al generar y antes
+  de compartir/copiar/guardar, si falta título (marca/modelo o
+  año), precio o WhatsApp, un aviso dice qué falta y el usuario
+  decide generar así o volver a llenar. (5) Pruebas automáticas
+  nuevas con datos ficticios: sugerencias sobre texto literal,
+  renglones dudosos marcados y completitud del anuncio (11
+  pruebas nuevas). No se tocó Tomar/Subir, SPEC-01 ni SPEC-05 (los
+  campos vacíos siguen sin aparecer; lo nuevo es el aviso), ni el
+  formato del anuncio.
+- Verificado (y cómo): lectura de MAPA-GENERAL (correcciones de
+  Saul 14:42, 15:01 y 20:00 del 2026-12-17), de este MAPA en la
+  punta del #6, de SPEC-02 y SPEC-05 y del código foto→OCR→
+  extracción→plantilla→anuncio antes de tocar nada; fila #2→#6
+  verificada limpia en vivo tramo por tramo antes de apilar el
+  #7. Espejo local de la lógica pura (sugerencias, rangos dudosos
+  y completitud) con los casos de las pruebas nuevas y los de las
+  pruebas existentes de limpieza y armado: 29 casos correctos,
+  incluido que el texto literal no cambia y que cada rango apunta
+  a su palabra. Chequeo estático: llaves balanceadas en los
+  archivos Kotlin, XML del layout bien formado y cada id usado
+  por la pantalla existe en su layout. Preflight de build: la
+  cadena ya compiló e instaló en el POCO de Miguel (no es primer
+  build); el tramo no agrega dependencias ni recursos nuevos;
+  settings y AndroidX correctos; siguen conocidos el jar del
+  wrapper ausente y los recursos del ícono fuera de la fila.
+- Pendiente: que Miguel empaquete e instale la punta del #7 y haga
+  su filtro personal de OCR (misma hoja del 14 y foto del vidrio
+  del 17); solo si pasa se comparte para revisión de grupo y se
+  retoma el reclutamiento. Después: gates por tramo y fusión en
+  orden #2→#7. Siguen suyos: LICENSE, revisión corta de Saul del
+  #6, destino de la rama del ícono, jar del wrapper, lint
+  completo y respuestas de firma.
+- No probado: el build y las pruebas automáticas **no se corrieron**
+  en la VM del segundo agente (sin Java ni SDK de Android ahí); la
+  verificación fue por espejo de lógica y chequeos estáticos.
+  Nada está probado en la PC ni en el POCO de Miguel: que el texto
+  salga como es, las marcas, las sugerencias, la confirmación del
+  teléfono y el aviso de incompleto se confirman recién en su
+  filtro personal.
 
 ## Notas de revisión
 

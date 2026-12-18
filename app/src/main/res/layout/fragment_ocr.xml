@@ -1,35 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:layout_height="match_parent">
 
-    <ImageView
-        android:id="@+id/image_sheet"
-        android:layout_width="match_parent"
-        android:layout_height="200dp"
-        android:scaleType="centerCrop" />
-
-    <TextView
-        android:id="@+id/text_ocr_status"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="12dp"
-        android:text="Leyendo texto…" />
+        android:orientation="vertical"
+        android:padding="16dp">
 
-    <EditText
-        android:id="@+id/edit_ocr_text"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="top"
-        android:hint="Texto de la hoja"
-        android:inputType="textMultiLine" />
+        <ImageView
+            android:id="@+id/image_sheet"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:scaleType="centerCrop" />
 
-    <Button
-        android:id="@+id/button_ocr_ok"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="El texto está bien" />
-</LinearLayout>
+        <TextView
+            android:id="@+id/text_ocr_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="12dp"
+            android:text="Leyendo texto…" />
+
+        <TextView
+            android:id="@+id/text_campos_detectados"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/text_ayuda_ocr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:text="El texto es tal cual se leyó en la foto: corrige lo que esté mal y borra lo que no sea de la venta (calcomanías o letreros que salgan en la foto)."
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/container_sugerencias"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/container_whatsapp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/text_whatsapp_propuesto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/button_whatsapp_usar"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Usar como WhatsApp" />
+
+                <Button
+                    android:id="@+id/button_whatsapp_no"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="No usar" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/edit_ocr_text"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:gravity="top"
+            android:hint="Texto de la hoja"
+            android:inputType="textMultiLine" />
+
+        <Button
+            android:id="@+id/button_ocr_ok"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="El texto está bien" />
+    </LinearLayout>
+</ScrollView>
