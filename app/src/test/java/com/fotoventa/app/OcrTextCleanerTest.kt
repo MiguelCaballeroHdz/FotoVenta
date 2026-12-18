@@ -53,6 +53,48 @@ class OcrTextCleanerTest {
     }
 
     @Test
+    fun sugerencias_noTocanElTextoLiteral() {
+        // Corrección POCO 2026-12-17: nada se sustituye en silencio.
+        // Las sugerencias nombran la palabra leída, la propuesta y su
+        // rango en el texto literal; aplicarlas es decisión del usuario.
+        val literal = "Precio: \$15O,OOO, transmision automatica"
+        val sugerencias = OcrTextCleaner.sugerencias(literal)
+        assertEquals(3, sugerencias.size)
+        assertEquals("\$15O,OOO,", sugerencias[0].original)
+        assertEquals("\$150,000,", sugerencias[0].sugerida)
+        assertEquals("transmision", sugerencias[1].original)
+        assertEquals("transmisión", sugerencias[1].sugerida)
+        assertEquals("automatica", sugerencias[2].original)
+        assertEquals("automática", sugerencias[2].sugerida)
+        // Cada rango apunta a la palabra original dentro del literal.
+        for (sugerencia in sugerencias) {
+            assertEquals(sugerencia.original, literal.substring(sugerencia.rango))
+        }
+    }
+
+    @Test
+    fun sugerencias_textoLimpioSinPropuestas() {
+        assertEquals(
+            emptyList<OcrTextCleaner.Sugerencia>(),
+            OcrTextCleaner.sugerencias("Se vende carro, precio firme")
+        )
+        assertEquals(
+            emptyList<OcrTextCleaner.Sugerencia>(),
+            OcrTextCleaner.sugerencias("")
+        )
+    }
+
+    @Test
+    fun sugerencias_palabraDesconocidaNoSePropone() {
+        // Lo que no es del vocabulario queda literal: el usuario
+        // decide en la revisión si era otra palabra.
+        assertEquals(
+            emptyList<OcrTextCleaner.Sugerencia>(),
+            OcrTextCleaner.sugerencias("Xochimilco 123")
+        )
+    }
+
+    @Test
     fun fraseDeHojaAntesYDespues() {
         val leido = "Se vende carro modelo 2O19\nPrecio: \$15O,OOO a tratar\n" +
             "85,0O0 krn, transmision automatica\nInformes al 55O 123 4567"

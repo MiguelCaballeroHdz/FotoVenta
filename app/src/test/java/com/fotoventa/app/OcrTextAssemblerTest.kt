@@ -65,6 +65,45 @@ class OcrTextAssemblerTest {
     }
 
     @Test
+    fun lineaDeBajaConfianza_quedaMarcadaDudosa() {
+        // Corrección POCO 2026-12-17: la revisión marca los renglones
+        // dudosos para que el usuario sepa qué revisar.
+        val resultado = OcrTextAssembler.assemble(
+            listOf(
+                linea("Se vende carro", 10, 10, 0.95f),
+                linea("CLIMA", 10, 40, 0.42f),
+                linea("Precio: \$150,000", 10, 70, 0.9f)
+            )
+        )
+        assertEquals(1, resultado.rangosDudosos.size)
+        assertEquals("CLIMA", resultado.text.substring(resultado.rangosDudosos[0]))
+    }
+
+    @Test
+    fun confianzaAltaOSinDato_nadaDudoso() {
+        val resultado = OcrTextAssembler.assemble(
+            listOf(
+                linea("Se vende carro", 10, 10, 0.95f),
+                linea("Sin confianza del reconocedor", 10, 40, 0f)
+            )
+        )
+        assertEquals(emptyList<IntRange>(), resultado.rangosDudosos)
+    }
+
+    @Test
+    fun dudosaConGuionDePartida_rangoSigueApuntando() {
+        val resultado = OcrTextAssembler.assemble(
+            listOf(
+                linea("Transmi-", 10, 10, 0.5f),
+                linea("sión automática", 10, 35, 0.95f)
+            )
+        )
+        assertEquals("Transmisión automática", resultado.text)
+        assertEquals(1, resultado.rangosDudosos.size)
+        assertEquals("Transmi", resultado.text.substring(resultado.rangosDudosos[0]))
+    }
+
+    @Test
     fun sinLineas_textoVacio() {
         val resultado = OcrTextAssembler.assemble(emptyList())
         assertEquals("", resultado.text)

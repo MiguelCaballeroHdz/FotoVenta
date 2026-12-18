@@ -3,24 +3,29 @@ package com.fotoventa.app
 import java.text.Normalizer
 
 /**
- * Limpieza prudente del texto que devuelve el OCR (SPEC-02).
+ * Sugerencias de corrección sobre el texto que devuelve el OCR (SPEC-02).
  *
- * No reescribe el texto del usuario ni inventa datos: solo deshace las
- * confusiones típicas de la lectura automática cuando el arreglo es
- * inequívoco, y deja el token original cuando hay duda. El texto sigue
- * visible y editable en la pantalla de corrección; lo que el usuario
- * corrija manda sobre esta limpieza.
+ * El texto que ve y edita el usuario es el literal que leyó el OCR:
+ * aquí ya no se sustituye ninguna palabra en silencio (corrección de
+ * la prueba en POCO del 2026-12-17: «los textos no los pone como
+ * son»). Las reglas de siempre (confusiones típicas de la lectura
+ * automática) ahora producen sugerencias visibles que el usuario
+ * aplica o descarta en la pantalla de revisión; lo que el usuario
+ * deje escrito manda.
  *
- * Reglas:
+ * Reglas para sugerir (las mismas de la limpieza prudente):
  * 1. Tokens numéricos con letras confundidas (la O por el 0, la l por
  *    el 1) se normalizan solo si el token ya trae dígitos suficientes
  *    para que la lectura sea inequívoca ("15O,OOO" → "150,000").
  * 2. Palabras del vocabulario de la hoja y de autos: se restaura el
  *    acento y se deshacen confusiones de dígitos por letras
  *    ("kil0metraje" → "kilometraje", "transrnision" → "transmisión").
- * 3. Todo lo demás queda tal cual lo leyó el OCR.
+ * 3. Todo lo demás queda tal cual lo leyó el OCR, sin sugerencia.
  *
- * Lógica pura (sin Android) para poder probarla con pruebas automáticas.
+ * [clean] sigue existiendo solo como herramienta interna de la
+ * extracción de campos (proponer precio/km/año), nunca para cambiar
+ * el texto mostrado. Lógica pura (sin Android) para poder probarla
+ * con pruebas automáticas.
  */
 object OcrTextCleaner {
 
@@ -62,6 +67,39 @@ object OcrTextCleaner {
     private val TOKEN = Regex("""\S+""")
     private val NUMERICO_CONFUNDIDO = Regex("""^[\d.,]*[OoIl|][\dOoIl|.,]*$""")
 
+    /**
+     * Una corrección propuesta sobre el texto literal: la palabra tal
+     * como salió del OCR, la forma sugerida y dónde está en el texto.
+     * Nada se aplica sin que el usuario lo pida en la revisión.
+     */
+    data class Sugerencia(
+        val original: String,
+        val sugerida: String,
+        val rango: IntRange
+    )
+
+    /**
+     * Sugerencias sobre el texto literal, en orden de aparición.
+     * El rango apunta al texto recibido, sin recortes ni reacomodos:
+     * aplicar una sugerencia reemplaza exactamente ese rango.
+     */
+    fun sugerencias(text: String): List<Sugerencia> {
+        if (text.isBlank()) return emptyList()
+        val resultado = mutableListOf<Sugerencia>()
+        for (match in TOKEN.findAll(text)) {
+            val corregido = limpiarToken(match.value)
+            if (corregido != match.value) {
+                resultado += Sugerencia(match.value, corregido, match.range)
+            }
+        }
+        return resultado
+    }
+
+    /**
+     * Texto con las sugerencias aplicadas. Solo para uso interno de
+     * la extracción de campos; el texto que ve el usuario es el
+     * literal y cambia únicamente con su mano o con su «Usar».
+     */
     fun clean(text: String): String {
         if (text.isBlank()) return text
         return text.lineSequence().joinToString("\n") { linea ->
