@@ -1,4 +1,7 @@
+successfully downloaded text file (SHA: 91504d55e0fb4dc3a3812808d5d26f4e2fbe2222)
 # MAPA — FotoVenta
+
+EN CURSO: tramo #8 (arreglos locales + barra de estado) — segundo agente — 2026-12-19
 
 ## Adenda tramo #3 (2026-12-17)
 
