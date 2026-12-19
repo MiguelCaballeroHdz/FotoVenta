@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: c55c8791208aa3444f0ef951e3640c291194b117)
 package com.fotoventa.app
 
 import android.app.Activity
@@ -32,7 +33,13 @@ class AdManager(private val context: Context) {
     }
 
     fun loadBanner(adView: AdView) {
-        adView.adUnitId = TEST_BANNER_ID
+        // El adUnitId ya viene en activity_main.xml: AdView solo acepta
+        // fijarlo una vez y reasignarlo truena al arrancar (arreglo
+        // local de opencode del 2026-12-18, aterrizado en la fila).
+        // Solo se fija aquí si el layout no trajera ninguno.
+        if (adView.adUnitId.isNullOrBlank()) {
+            adView.adUnitId = TEST_BANNER_ID
+        }
         adView.loadAd(AdRequest.Builder().build())
     }
 
