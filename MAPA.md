@@ -1,6 +1,5 @@
 # MAPA — FotoVenta
 
-EN CURSO: tramo #8 (arreglos locales + barra de estado) — segundo agente — 2026-12-19
 
 ## Adenda tramo #3 (2026-12-17)
 
@@ -87,7 +86,8 @@ los demás proyectos.
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
-  en la rama `fix/icono-nuevo`, **sin fusionar**.
+  en la rama `fix/icono-nuevo`, **sin fusionar** (absorbido en el
+  tramo #8 el 2026-12-19; ver reporte de esa fecha).
 - **Flujo completo de 3 fotos sin probar** todavía.
 - Paquete seguro (2026-12-11, segundo agente) en la rama
   `segundo-agente/paquete-seguro-2026-12-11`, PR #1 abierto y **sin
@@ -119,6 +119,14 @@ los demás proyectos.
   y aviso de anuncio incompleto antes de generar y de enviar.
   Fila vigente: #2→#3→#4→#5→#6→#7. Pruebas nuevas escritas, sin
   correr en PC/POCO; nada probado en PC/POCO.
+- Tramo #8 (2026-12-19, revista 14:30): aterrizan en la fila los
+  arreglos que opencode aplicó en local para instalar el #7 el
+  2026-12-18 (banner sin reasignar adUnitId; íconos launcher
+  adaptativos absorbidos de `fix/icono-nuevo`) y la corrección de
+  la barra de estado en modo claro. El arreglo de Properties ya
+  estaba en la fila (`java.util.Properties` calificado en el #6
+  re-resuelto). Fila vigente: #2→#3→#4→#5→#6→#7→#8. Nada
+  compilado ni probado en PC/POCO en este tramo.
 
 
 ## Siguiente paso
@@ -133,23 +141,24 @@ WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
 
 
-### Siguiente paso vigente (2026-12-17)
+### Siguiente paso vigente (2026-12-19)
 
-Miguel hace su filtro personal de OCR sobre la punta del tramo #7
-(texto literal y revisión editable): empaqueta e instala en su POCO
-y prueba con la misma hoja que falló el 2026-12-14 y con la foto del
-vidrio del 2026-12-17 (letras como son, renglones dudosos marcados,
-sugerencias que él aplica, teléfono solo si confirma usarlo, aviso
-si el anuncio sale incompleto, precio/kilometraje/año/WhatsApp sin
-cruces, frases entendibles en orden, luz mala y enfoque al tocar).
-Solo si pasa su filtro se comparte para revisión de grupo y se
-retoma el reclutamiento de probadores; si no pasa, se corrige sobre
-la punta del #7 con su ejemplo. Después del filtro: gates por tramo
-y fusión en orden #2→#3→#4→#5→#6→#7 (fusionar uno, esperar el
-reacomodo y limpio del siguiente, luego el que sigue). Bloqueos de
-Miguel que siguen: LICENSE del repo, revisión corta de Saul del #6,
-destino de la rama del ícono, jar del wrapper de Gradle, lint
-completo en su PC y las tres respuestas de firma. La decisión
+Miguel hace su filtro personal de OCR sobre lo ya instalado en su
+POCO (punta del #7 más los arreglos locales del 2026-12-18; no
+reinstalar para el filtro): misma hoja que falló el 2026-12-17 y,
+si puede, la foto del vidrio. El tramo #8 deja la fila igual a lo
+instalado y suma la barra de estado corregida. Solo si el filtro
+pasa se comparte para revisión de grupo y se retoma el
+reclutamiento; si no pasa, se corrige sobre la punta del #8 con
+su ejemplo. Después del filtro: build de verificación sobre el
+#8, gates por tramo y fusión en orden #2→#3→#4→#5→#6→#7→#8
+(fusionar uno, esperar el reacomodo y limpio del siguiente, luego
+el que sigue). Bloqueos de Miguel que siguen: LICENSE del repo,
+revisión corta de Saul del #6 y del #8, jar del wrapper de
+Gradle, lint completo en su PC y las tres respuestas de firma.
+El destino de la rama del ícono quedó resuelto: absorbida en el
+#8; `fix/icono-nuevo` queda superseded como vehículo y su
+borrado tras la fusión es decisión de Miguel. La decisión
 Tomar/Subir sigue sin tocarse. El «Siguiente paso» de arriba
 (revisión del PR #1) quedó superado por la fusión del #1.
 
@@ -645,6 +654,65 @@ Formato de cada reporte:
   salga como es, las marcas, las sugerencias, la confirmación del
   teléfono y el aviso de incompleto se confirman recién en su
   filtro personal.
+
+### 2026-12-19 — segundo agente (tramo #8: arreglos locales + barra de estado)
+- Hecho: tramo nuevo apilado sobre la punta del #7, atendiendo el
+  encargo vigente de Saul (revisión 2026-12-18 20:00): meter en la
+  fila los 3 arreglos locales con los que opencode instaló el #7
+  en el POCO de Miguel (58/58, arranque sin crash) y corregir la
+  barra de estado blanca con iconos blancos en modo claro.
+  Candado puesto al empezar y retirado al cerrar. (1) Banner:
+  `loadBanner` ya no reasigna `adUnitId` (ya viene en
+  `activity_main.xml`; AdView solo acepta fijarlo una vez y
+  reasignarlo truena al arrancar); solo lo fija si el layout no
+  trajera ninguno. (2) Íconos launcher: absorbidos los 4 archivos
+  del ícono aprobado por Miguel desde `fix/icono-nuevo`
+  (83a1d16), blobs idénticos (`ic_launcher_foreground` 94d29fb,
+  `ic_launcher`/`ic_launcher_round` a8a8fa5, fondo a0b5753); con
+  minSdk 26 los adaptativos de `mipmap-anydpi-v26` bastan y un
+  checkout limpio ya enlaza los recursos que el manifiesto
+  referencia. La rama `fix/icono-nuevo` queda superseded como
+  vehículo: no fusionarla aparte. (3) Properties: verificado que
+  ya estaba en la fila (`java.util.Properties` calificado en
+  `app/build.gradle.kts` desde la re-resolución del #6); sin
+  cambio. (4) Barra de estado: la actividad fija la apariencia
+  de iconos según el modo (oscuros en claro, claros en oscuro)
+  con el controlador de insets, junto a los insets edge-to-edge
+  del #6. No se tocó Tomar/Subir, SPEC-01, SPEC-03 ni SPEC-05.
+- Verificado (y cómo): lectura de MAPA-GENERAL (sin entrada nueva
+  de Saul el 2026-12-19 14:00; guardia de sábado con reporte a
+  las 20:00), de este MAPA y del código en la punta del #7
+  (812fc27, limpio contra el #6 verificado en vivo el
+  2026-12-19 ~14:35 CST); fila #2→#7 sin movimientos desde la
+  marca de las 08:50. Íconos comparados blob a blob contra
+  `fix/icono-nuevo` (idénticos) y XML bien formado; manifiesto
+  contra recursos: `@mipmap/ic_launcher` y
+  `@mipmap/ic_launcher_round` ahora resuelven, y el fondo
+  `@color/ic_launcher_background` existe. Chequeo estático:
+  llaves y paréntesis balanceados en los dos archivos Kotlin
+  tocados; el banner del layout y el de `AdManager` nombran el
+  mismo ID de prueba. Preflight de build: la cadena ya compiló e
+  instaló en el POCO de Miguel (no es primer build); el tramo no
+  agrega dependencias; settings, AndroidX y versiones como en el
+  #6; el jar del wrapper sigue ausente (binario, lo genera Miguel
+  con Gradle 8.13 en su PC).
+- Pendiente: el filtro personal de OCR de Miguel sobre lo ya
+  instalado (sin reinstalar); tras su veredicto, build de
+  verificación sobre el #8 en su PC (pruebas completas, barra de
+  estado en claro y oscuro, banner sin crash al arrancar) y
+  gates por tramo antes de fusionar en orden #2→#8. Saul revisa
+  el #8 en su siguiente entrada. Siguen de Miguel: LICENSE,
+  revisión corta de Saul del #6, jar del wrapper, lint completo,
+  respuestas de firma y el borrado de `fix/icono-nuevo` tras la
+  fusión.
+- No probado: el build y las pruebas automáticas **no se
+  corrieron** en la VM del segundo agente (sin Java ni SDK de
+  Android ahí y sin ejecutar código del repo en ese entorno); la
+  verificación fue por lectura, comparación de blobs y chequeos
+  estáticos. Nada nuevo está probado en la PC ni en el POCO de
+  Miguel: que la barra se vea bien en claro y que el banner no
+  truene se confirman recién en su build de verificación. El OCR
+  sigue sin verificar: manda su filtro personal.
 
 ## Notas de revisión
 
