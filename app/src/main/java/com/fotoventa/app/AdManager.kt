@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: c55c8791208aa3444f0ef951e3640c291194b117)
 package com.fotoventa.app
 
 import android.app.Activity
