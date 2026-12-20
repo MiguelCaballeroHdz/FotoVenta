@@ -1,7 +1,5 @@
 # MAPA — FotoVenta
 
-EN CURSO: estado build verificado #8 (tramo docs #9) — segundo agente — 2026-12-20
-
 
 
 ## Adenda tramo #3 (2026-12-17)
