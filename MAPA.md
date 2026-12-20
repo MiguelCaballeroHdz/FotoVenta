@@ -131,6 +131,9 @@ los demás proyectos.
   #2→#3→#4→#5→#6→#7→#8. Nada compilado ni probado en PC/POCO
   en este tramo.
 
+- EN CURSO: corrección del banner (hilo principal) — segundo
+  agente — 2026-12-19
+
 
 ## Siguiente paso
 
