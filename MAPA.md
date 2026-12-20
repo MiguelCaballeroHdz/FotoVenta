@@ -1,5 +1,7 @@
 # MAPA — FotoVenta
 
+EN CURSO: estado build verificado #8 (tramo docs #9) — segundo agente — 2026-12-20
+
 
 
 ## Adenda tramo #3 (2026-12-17)
@@ -128,8 +130,23 @@ los demás proyectos.
   estaba en la fila, pero con el nombre calificado que rompe la
   configuración en Kotlin DSL; corregido la noche del 2026-12-19
   con import explícito (ver reporte de esa fecha). Fila vigente:
-  #2→#3→#4→#5→#6→#7→#8. Nada compilado ni probado en PC/POCO
-  en este tramo.
+  #2→#3→#4→#5→#6→#7→#8. La noche del 2026-12-19 el build del
+  #8 quedó **verificado en la PC y el POCO de Miguel** (reportes
+  de opencode pegados por Miguel): 58/58 pruebas y build exitoso
+  sobre la punta `aa04c40`, instalado a las 19:23, arranque sin
+  crash y la excepción «#008 Must be called on the main UI
+  thread» desaparecida del log (el «Ad failed to load: 3» es sin
+  llenado, no fallo); barra de estado legible en claro y oscuro
+  e ícono nuevo visible, verificados en la instalación de las
+  19:15 sobre `f8cf04a` con el código de barra e ícono idéntico
+  en `aa04c40` (la corrección del banner solo tocó el despacho
+  al hilo principal). El OCR sigue **sin verificar**: manda el
+  filtro personal de Miguel sobre `aa04c40` ya instalado.
+- Tramo #9 (2026-12-20, revista 14:30; solo documentos): este
+  tramo asienta en MAPA y README el build verificado de arriba
+  y el siguiente paso vigente. No toca código ni mueve la punta
+  `aa04c40` del #8, que es el build del filtro de Miguel. Fila
+  vigente: #2→#3→#4→#5→#6→#7→#8→#9.
 
 
 ## Siguiente paso
@@ -144,27 +161,34 @@ WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
 
 
-### Siguiente paso vigente (2026-12-19)
+### Siguiente paso vigente (2026-12-20, revista 14:30)
 
-El #8 (punta f8cf04a) ya se instaló en el POCO de Miguel el
-2026-12-19 (58/58 en su PC; barra de estado e ícono verificados;
-banner corregido por hilo principal esa noche, reintento
-pendiente). Miguel hace su filtro personal de OCR sobre ese
-build ya instalado: misma hoja que falló el 2026-12-17 y, si
-puede, la foto del vidrio. Solo si el filtro
-pasa se comparte para revisión de grupo y se retoma el
-reclutamiento; si no pasa, se corrige sobre la punta del #8 con
-su ejemplo. Después del filtro: build de verificación sobre el
-#8, gates por tramo y fusión en orden #2→#3→#4→#5→#6→#7→#8
-(fusionar uno, esperar el reacomodo y limpio del siguiente, luego
-el que sigue). Bloqueos de Miguel que siguen: LICENSE del repo,
-revisión corta de Saul del #6 y del #8, jar del wrapper de
-Gradle, lint completo en su PC y las tres respuestas de firma.
-El destino de la rama del ícono quedó resuelto: absorbida en el
-#8; `fix/icono-nuevo` queda superseded como vehículo y su
-borrado tras la fusión es decisión de Miguel. La decisión
-Tomar/Subir sigue sin tocarse. El «Siguiente paso» de arriba
-(revisión del PR #1) quedó superado por la fusión del #1.
+El #8 (punta `aa04c40`) quedó instalado y verificado en el
+POCO de Miguel la noche del 2026-12-19 (58/58, build exitoso,
+arranque sin crash, excepción #008 desaparecida; barra e
+ícono verificados). El build de verificación del #8 quedó
+cerrado en verde esa noche y no se repite, salvo que Saul
+mueva la punta en su revisión. Sigue el filtro personal de
+OCR de Miguel sobre `aa04c40` ya instalado, en su ventana del
+domingo 2026-12-20 (el orden del día va en la hoja que Miguel
+está revisando): misma hoja que falló el 2026-12-17 y, si
+puede, la foto del vidrio, con su plantilla de 13 puntos.
+Solo si el filtro pasa se comparte para revisión de grupo y
+se retoma el reclutamiento; si no pasa, se corrige sobre la
+punta del #8 con su ejemplo. Tras el veredicto: gates por
+tramo y fusión en orden #2→#3→#4→#5→#6→#7→#8→#9 (fusionar
+uno, esperar el reacomodo y limpio del siguiente, luego el
+que sigue). Saul revisa el #8 y este tramo #9 en su siguiente
+entrada. Bloqueos de Miguel que siguen: LICENSE del repo,
+revisión corta de Saul del #6, jar del wrapper de Gradle,
+lint completo en su PC y las respuestas de firma (ciudad y
+estado, y confirmación del respaldo doble; la llave y las
+contraseñas nunca van a GitHub ni al chat). El destino de la
+rama del ícono quedó resuelto: absorbida en el #8;
+`fix/icono-nuevo` queda superseded como vehículo y su borrado
+tras la fusión es decisión de Miguel. La decisión Tomar/Subir
+sigue sin tocarse. El «Siguiente paso» de arriba (revisión
+del PR #1) quedó superado por la fusión del #1.
 
 ## Pendientes de Miguel
 
