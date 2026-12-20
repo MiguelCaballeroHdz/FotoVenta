@@ -843,6 +843,60 @@ Formato de cada reporte:
   corrección; que el banner se pinte se confirma recién con el
   reintento de opencode en su POCO.
 
+### 2026-12-20 (revista 14:30) — segundo agente (estado: build del #8 verificado)
+- Hecho: tramo #9 solo de documentos, apilado sobre el #8 sin
+  tocar código ni mover su punta `aa04c40`. Asienta el estado
+  real de la noche del 2026-12-19: la corrida de opencode
+  ordenada por Miguel cerró el Proyecto 1 (FotoVenta) en
+  verde. Instalación de las 19:15 sobre `f8cf04a`: arranque
+  sin crash, barra de estado legible en modo claro y oscuro e
+  ícono nuevo visible en el lanzador; el banner no pasó por
+  la excepción #008 (ver reporte anterior). Corrección del
+  banner en la misma rama (punta `aa04c40`) y reintento:
+  58/58 pruebas, build exitoso, instalado a las 19:23,
+  arranque sin crash y la excepción #008 desaparecida del
+  log; el único evento de anuncios fue «Ad failed to load:
+  3» (sin llenado), que no cuenta como fallo. Este tramo
+  actualiza el estado de la cadena, el siguiente paso vigente
+  y la caja de estado del README, y corrige el cuerpo del
+  PR #8 (decía «nada probado» y Properties «sin cambio»).
+  Preparado completo en la revista 20:30 del 2026-12-19; por
+  la guardia del bloque en vivo de esa noche (sin tarjetas),
+  el disparo pasó al domingo. En la revista 08:30 del
+  2026-12-20 la tarjeta de crear la rama venció por tiempo
+  sin aterrizar nada (verificado en vivo: la rama no
+  existía); esta revista 14:30 redisparó la secuencia
+  completa, con candado puesto y retirado en esta rama.
+- Verificado (y cómo): evidencia primaria leída en la revista
+  20:30: los dos reportes de opencode pegados por Miguel en
+  el chat principal (instalación 19:15 y Proyecto 1 «pasa»
+  sobre `aa04c40`) y el MAPA y README completos en la punta
+  del #8. PR #8 leído en vivo en la revista: abierto, limpio
+  contra el #7 (`812fc27`), punta `aa04c40`, 0 revisiones y
+  0 comentarios, reverificado en vivo en la revista 14:30
+  del 2026-12-20 (limpio, MAPA blob `b2623094` intacto, sin
+  candado vigente); MAPA-GENERAL sin entrada nueva de Saul
+  (main `a269ec1`, corrección del 2026-12-18 20:00; sin
+  entrada de las 20:00 del 19 ni de las 08:00 o 14:00 del
+  20 al chequeo).
+  El diff de este tramo es solo MAPA.md y README.md contra
+  `aa04c40`, así que la app del filtro de Miguel no cambia.
+- Pendiente: filtro personal de OCR de Miguel sobre
+  `aa04c40` (domingo 2026-12-20, hoja del 17 y foto del
+  vidrio si puede); si pasa, gates por tramo y fusión en
+  orden #2→#9 por Miguel; si no pasa, corrección sobre el
+  #8 con su ejemplo. Revisión de Saul del #8 y de este
+  tramo en su siguiente entrada. Bloqueos de Miguel:
+  LICENSE, jar del wrapper, lint completo, respuestas de
+  firma y borrado de `fix/icono-nuevo` tras la fusión.
+- No probado: el OCR en este build (sigue sin verificar
+  hasta el filtro de Miguel); el banner pintado con llenado
+  real de anuncios (solo se verificó que la excepción
+  desapareció; el sin llenado de prueba no pinta banner);
+  el flujo completo de 3 fotos y el envío por WhatsApp sobre
+  `aa04c40` no constan en los reportes de la noche. Nada
+  compilado en la VM del segundo agente en este tramo.
+
 ## Notas de revisión
 
 Miguel y el agente principal dejan aquí, con fecha, la revisión de cada
