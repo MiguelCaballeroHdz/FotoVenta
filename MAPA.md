@@ -1,5 +1,7 @@
 # MAPA — FotoVenta
 
+EN CURSO: corrección de configuración Gradle (Properties en Kotlin DSL) — segundo agente — 2026-12-19
+
 
 ## Adenda tramo #3 (2026-12-17)
 
