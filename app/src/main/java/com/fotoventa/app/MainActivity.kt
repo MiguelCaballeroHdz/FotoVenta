@@ -87,11 +87,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshAdsVisibility() {
-        if (premiumManager.isPremium()) {
-            binding.adBanner.visibility = View.GONE
-        } else {
-            binding.adBanner.visibility = View.VISIBLE
-            adManager.loadBanner(binding.adBanner)
+        // Los callbacks de Billing (conexión lista, compra confirmada)
+        // llegan en un hilo de fondo, y tocar la vista o cargar el
+        // banner fuera del hilo principal truena en AdMob («#008 Must
+        // be called on the main UI thread», hallazgo 2026-12-19).
+        // runOnUiThread corre de inmediato si ya estamos en el hilo
+        // principal y despacha si no.
+        runOnUiThread {
+            if (premiumManager.isPremium()) {
+                binding.adBanner.visibility = View.GONE
+            } else {
+                binding.adBanner.visibility = View.VISIBLE
+                adManager.loadBanner(binding.adBanner)
+            }
         }
     }
 
