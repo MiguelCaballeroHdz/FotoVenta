@@ -87,8 +87,12 @@ Miguel decida, fuera de GitHub.
 
 Al 2026-12-19: fila de fusión #2→#8 en revisión (sin fusionar);
 el tramo #8 trae los arreglos locales en la fila, la barra de
-estado corregida y la corrección de configuración de Gradle
-(Properties con import explícito en Kotlin DSL). Siguiente paso:
-filtro personal de OCR de Miguel sobre lo ya instalado y, tras su
-veredicto, build de verificación sobre el #8. Detalle y reportes
+estado corregida y el banner cargando en el hilo principal
+(corrección de la noche del 2026-12-19 tras su primera
+instalación en el POCO; reintento de verificación pendiente) y
+la corrección de configuración de Gradle (Properties con import
+explícito en Kotlin DSL). Siguiente paso: reintento de
+verificación del banner en el POCO y filtro personal de OCR de
+Miguel sobre lo ya instalado; tras su veredicto, gates por tramo
+y fusión en orden #2→#8. Detalle y reportes
 en [MAPA.md](MAPA.md).

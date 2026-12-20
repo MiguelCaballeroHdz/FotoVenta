@@ -131,9 +131,6 @@ los demás proyectos.
   #2→#3→#4→#5→#6→#7→#8. Nada compilado ni probado en PC/POCO
   en este tramo.
 
-- EN CURSO: corrección del banner (hilo principal) — segundo
-  agente — 2026-12-19
-
 
 ## Siguiente paso
 
@@ -149,11 +146,12 @@ WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 
 ### Siguiente paso vigente (2026-12-19)
 
-Miguel hace su filtro personal de OCR sobre lo ya instalado en su
-POCO (punta del #7 más los arreglos locales del 2026-12-18; no
-reinstalar para el filtro): misma hoja que falló el 2026-12-17 y,
-si puede, la foto del vidrio. El tramo #8 deja la fila igual a lo
-instalado y suma la barra de estado corregida. Solo si el filtro
+El #8 (punta f8cf04a) ya se instaló en el POCO de Miguel el
+2026-12-19 (58/58 en su PC; barra de estado e ícono verificados;
+banner corregido por hilo principal esa noche, reintento
+pendiente). Miguel hace su filtro personal de OCR sobre ese
+build ya instalado: misma hoja que falló el 2026-12-17 y, si
+puede, la foto del vidrio. Solo si el filtro
 pasa se comparte para revisión de grupo y se retoma el
 reclutamiento; si no pasa, se corrige sobre la punta del #8 con
 su ejemplo. Después del filtro: build de verificación sobre el
@@ -762,6 +760,64 @@ Formato de cada reporte:
   segundo agente ni probado en la PC/POCO de Miguel en esta
   corrección; que el proyecto configure y compile se confirma
   recién con el reintento de opencode en su PC.
+
+### 2026-12-19 (noche) — segundo agente (corrección del banner: hilo principal)
+- Hecho: corrección sobre la misma rama del PR #8 tras la
+  instalación y verificación de opencode en el POCO de Miguel
+  (2026-12-19 19:19 CST, punta f8cf04a): pasaron arranque sin
+  crash, barra de estado legible en claro y oscuro e ícono nuevo
+  visible, y ya no aparece el error de reasignar adUnitId; el
+  banner NO pasó. Evidencia exacta: `IllegalStateException:
+  #008 Must be called on the main UI thread` en
+  `BaseAdView.loadAd` ← `AdManager.loadBanner` (AdManager.kt:42)
+  ← `MainActivity.refreshAdsVisibility` (MainActivity.kt:94) ←
+  lambda de `onCreate` (MainActivity.kt:45) ←
+  `PremiumManager.onBillingSetupFinished` (PremiumManager.kt:79),
+  que corre en hilo de fondo; Billing se traga la excepción y el
+  banner nunca se pinta. Causa: el callback de Billing dispara
+  `refreshAdsVisibility` fuera del hilo principal y `loadAd`
+  (como todo toque a la vista) exige ese hilo. Corrección con
+  doble blindaje: (1) `refreshAdsVisibility` despacha con
+  `runOnUiThread` (corre de inmediato si ya está en el hilo
+  principal), cubriendo los tres caminos que la llaman —la
+  directa de `onCreate`, la de conexión lista de Billing y la de
+  compra confirmada—; (2) `AdManager.loadBanner` verifica el
+  hilo y, si no es el principal, despacha con `adView.post` al
+  cuerpo real `loadBannerOnMain`. No cambia la visibilidad
+  Premium (Premium oculta el banner, gratis lo muestra) ni se
+  reasigna adUnitId (sigue fijándose solo si el layout no trae
+  ninguno). Los «Ad failed to load : 3» del log son sin llenado
+  (anuncios de prueba/red) y no son el bug: no se trataron como
+  fallo. Candado puesto al empezar y retirado al cerrar.
+- Verificado (y cómo): lectura de MAPA-GENERAL y de este MAPA
+  completo (reporte del tramo #8 y corrección de Gradle de hoy)
+  antes de tocar; PR #8 leído en vivo (base
+  `segundo-agente/ocr-literal-revision-2026-12-17` 812fc27,
+  punta f8cf04a). Barrido de caminos: `loadBanner` solo se llama
+  desde `refreshAdsVisibility`, `loadAd` solo existe en
+  `AdManager`, y `refreshAdsVisibility` solo se dispara desde
+  `onCreate` y los callbacks de `PremiumManager` (conexión lista
+  y compra confirmada); el aviso de error de compra ya usaba
+  `runOnUiThread`. Chequeo estático tras la corrección: un solo
+  `loadAd` en el cuerpo despachado al hilo principal, llaves y
+  paréntesis balanceados en los dos archivos Kotlin tocados, ID
+  de prueba intacto. Prueba unitaria nueva: no se agregó; el
+  despacho de hilo depende del Looper de Android y las 58
+  pruebas del proyecto son de lógica pura sin montar Android;
+  la verificación queda estática hasta el reintento en PC/POCO.
+  Árbol remoto comparado contra el local al cerrar.
+- Pendiente: el reintento de opencode en la PC/POCO de Miguel
+  (fetch, checkout de esta rama, confirmar la punta nueva,
+  pruebas con conteo, compilar, instalar y verificar que la
+  excepción #008 desapareció del log y el banner carga o reporta
+  solo sin llenado). Siguen igual: filtro personal de OCR de
+  Miguel, gates por tramo, fusión en orden #2→#8 tras su
+  veredicto, revisión de Saul del #8, LICENSE, jar del wrapper,
+  lint completo y respuestas de firma.
+- No probado: nada compilado contra Android en la VM del
+  segundo agente ni probado en la PC/POCO de Miguel en esta
+  corrección; que el banner se pinte se confirma recién con el
+  reintento de opencode en su POCO.
 
 ## Notas de revisión
 
