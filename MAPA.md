@@ -1,6 +1,5 @@
 # MAPA — FotoVenta
 
-EN CURSO: corrección de configuración Gradle (Properties en Kotlin DSL) — segundo agente — 2026-12-19
 
 
 ## Adenda tramo #3 (2026-12-17)
@@ -126,9 +125,11 @@ los demás proyectos.
   2026-12-18 (banner sin reasignar adUnitId; íconos launcher
   adaptativos absorbidos de `fix/icono-nuevo`) y la corrección de
   la barra de estado en modo claro. El arreglo de Properties ya
-  estaba en la fila (`java.util.Properties` calificado en el #6
-  re-resuelto). Fila vigente: #2→#3→#4→#5→#6→#7→#8. Nada
-  compilado ni probado en PC/POCO en este tramo.
+  estaba en la fila, pero con el nombre calificado que rompe la
+  configuración en Kotlin DSL; corregido la noche del 2026-12-19
+  con import explícito (ver reporte de esa fecha). Fila vigente:
+  #2→#3→#4→#5→#6→#7→#8. Nada compilado ni probado en PC/POCO
+  en este tramo.
 
 
 ## Siguiente paso
@@ -715,6 +716,49 @@ Formato de cada reporte:
   Miguel: que la barra se vea bien en claro y que el banner no
   truene se confirman recién en su build de verificación. El OCR
   sigue sin verificar: manda su filtro personal.
+
+### 2026-12-19 (noche) — segundo agente (corrección Gradle en el tramo #8)
+- Hecho: corrección urgente sobre la misma rama del PR #8 tras el
+  reporte de opencode en la PC de Miguel (2026-12-19 19:09 CST,
+  punta 0e604980 verificada por opencode): el proyecto ni
+  configuraba. Error exacto: `app/build.gradle.kts:13:31:
+  Unresolved reference: util` en `java.util.Properties()`, con
+  cascada en las líneas 18-19 (`Unresolved reference: it`); sin
+  pruebas corridas ni build generado. Causa: en Kotlin DSL,
+  `java` se resuelve como la extensión de Java del proyecto, no
+  como el paquete `java.util`. Corrección: import explícito
+  `java.util.Properties` en la cabecera y `Properties()` sin
+  calificar; el comportamiento de firma no cambia
+  (`keystore.properties` local opcional, sin secretos en el
+  repo). Candado puesto al empezar y retirado al cerrar. Queda
+  corregida la afirmación del reporte del tramo #8 de esta
+  tarde: el arreglo local de Properties que opencode aplicó en
+  la PC de Miguel no era el `java.util.Properties` calificado
+  que viajaba en la fila desde el #6; ese calificado era el
+  defecto. Barrido del mismo patrón: `settings.gradle.kts` y el
+  `build.gradle.kts` raíz no usan `java.*` calificado; en
+  `app/build.gradle.kts` el único uso era la línea 13.
+- Verificado (y cómo): lectura de MAPA-GENERAL y de este MAPA
+  completo (incluido el reporte del tramo #8) antes de tocar;
+  PR #8 leído en vivo antes de corregir (base
+  `segundo-agente/ocr-literal-revision-2026-12-17` 812fc27,
+  punta 0e604980, limpio). Chequeo estático tras la corrección:
+  el script ya no contiene `java.util.Properties()` calificado
+  en código (solo el import), llaves y paréntesis balanceados,
+  y el bloque de firma conserva la misma lógica opcional. Árbol
+  remoto comparado contra el local al cerrar.
+- Pendiente: el reintento de opencode en la PC de Miguel
+  (fetch, checkout de esta rama, confirmar la punta nueva,
+  `testDebugUnitTest` + `assembleDebug` con conteo, sin
+  instalar hasta que Miguel corra su filtro OCR sobre lo ya
+  instalado). Siguen igual: filtro personal de Miguel, gates
+  por tramo, fusión en orden #2→#8 tras su veredicto, revisión
+  de Saul del #8, LICENSE, jar del wrapper, lint completo y
+  respuestas de firma.
+- No probado: nada compilado contra Android en la VM del
+  segundo agente ni probado en la PC/POCO de Miguel en esta
+  corrección; que el proyecto configure y compile se confirma
+  recién con el reintento de opencode en su PC.
 
 ## Notas de revisión
 
