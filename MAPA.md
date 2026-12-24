@@ -96,13 +96,12 @@ los demás proyectos.
 
 ### Estado de la cadena (2026-12-17)
 
-> EN CURSO: re-resolución cadena #2→#6 — segundo agente — 2026-12-17
-
 - El PR #1 ya **fusionó** el 2026-12-15 (main dd50db4); la bullet de
   arriba quedó superada por esta nota.
-- Cadena #2→#6 re-resuelta contra main dd50db4 (2026-12-17, tras la
-  decisión de Miguel de re-resolver ya aceptando que la punta se
-  mueve): fila de fusión #2→#3→#4→#5→#6. Tramo #2 (este PR):
+- Cadena #2→#6 **re-resuelta** contra main dd50db4 (2026-12-17, tras
+  la decisión de Miguel de re-resolver ya aceptando que la punta se
+  mueve): fila de fusión #2→#3→#4→#5→#6, cada tramo con historia
+  compartida con su base y diff solo de su tramo. Tramo #2:
   robustez de lectura de foto y corrección de calidad OCR intactas
   (captura a calidad máxima con enfoque al tocar, foto enderezada por
   EXIF y a tamaño útil, dos pasadas de OCR, texto en orden de lectura
@@ -209,6 +208,179 @@ arriba (revisión del PR #1) quedó superado por la fusión del #1.
 - Premium $299 MXN único; no convertirlo en suscripción.
 - Las pruebas en dispositivo las hace Miguel; nunca afirmarlas como hechas
   sin su confirmación.
+
+
+## Adenda tramo #6 (2026-12-17)
+
+- Tramo #6 (este PR): migración API 36 + Billing 9 — compilación y
+  objetivo API 36 (AGP 8.13.2, Kotlin 2.3.0, Gradle 8.13), Play
+  Billing 9.2.1 con Premium como compra única de por vida, CameraX
+  1.4.2, ML Kit 16.0.1 y Ads 25.5.0 (páginas de 16 KB), insets de
+  barras del sistema para el edge-to-edge obligatorio y Guava
+  31.1-android explícito. Traslapes resueltos en la re-resolución: el
+  gestor de Premium conserva el manejo de errores del tramo #3
+  aplicando encima Billing 9 (QueryProductDetailsResult,
+  reconocimiento de compra y lógica pura PremiumPurchaseLogic), y el
+  bloque de firma del tramo #4 queda con `java.util.Properties`
+  calificado junto a Billing 9.2.1 y JUnit. Verificado en VM al
+  entregarse (pruebas 4/4, build debug y alineación 16 KB); lint
+  completo pendiente como gate en la PC de Miguel. Nada probado en
+  PC/POCO.
+
+### 2026-12-13 — segundo agente (migración API 36 + Billing 9)
+- Hecho: slice aprobado por Miguel el 2026-12-13 (opción 1 del
+  análisis de requisitos de Play), sexto en la fila tras #1→#5 y
+  antes de la versión firmada, en la rama
+  `segundo-agente/migracion-api36-billing9-2026-12-13` contra
+  `main`, con este MAPA partiendo del texto del PR #5 y candado
+  puesto al empezar y retirado al cerrar. Sin fusionar nada; sin
+  tocar Tomar/Subir, SPEC-01 ni SPEC-05; sin llaves ni secretos; no
+  se generó versión firmada. Cambios: (1) `compileSdk`/`targetSdk`
+  34→36, AGP 8.7.3→8.13.2 y Kotlin 1.9.24→2.3.0 (con la DSL
+  `compilerOptions` que Kotlin 2.3 exige en vez de `jvmTarget`
+  como texto); Gradle se queda en 8.13, que es el que AGP 8.13
+  pide. (2) Billing 7.0.0→9.2.1: compras pendientes con
+  `PendingPurchasesParams` de solo productos únicos (Premium sigue
+  compra única de por vida, sin suscripción ni planes
+  prepagados), detalle de producto leído desde
+  `QueryProductDetailsResult`, e IDs de compra leídos con la API
+  vigente `productsList` en vez de la deprecada `products`; la
+  decisión de «esta compra es Premium» vive en lógica pura
+  probable (`PremiumPurchaseLogic`) con 4 pruebas nuevas de datos
+  ficticios (la dependencia JUnit es la del PR #1: dependencia de
+  fila, al fusionar en orden ya existe). No se activó la
+  reconexión automática de Billing: es opcional y el PR #3 ya
+  reconecta al lanzar la compra; no se deshizo ningún manejo de
+  errores del PR #3. (3) Edge-to-edge de target 35+: insets de
+  barras del sistema y recorte de pantalla aplicados como padding
+  en la raíz de la actividad principal, para que la barra de
+  estado no tape el título de cámara y la de navegación no tape
+  banner ni botones; sin rediseñar pantallas. (4) Páginas de
+  16 KB: CameraX 1.3.4→1.4.2 (la 1.3.4 alineaba sus `.so` a 4 KB;
+  la 1.4.2 alinea a 16 KB, comprobado con `readelf`), ML Kit Text
+  Recognition 16.0.0→16.0.1 (su `.so` de OCR alinea a 16 KB,
+  comprobado igual), Ads 22.6.0→25.5.0 (la línea 22.x quedó fuera
+  de soporte; el AAR de Ads no trae `.so` propios) y empaquetado
+  nativo con `useLegacyPackaging = false`. Guava 31.1-android se
+  declara explícito: ya llegaba en runtime vía Ads 25.5, pero no
+  al classpath de compilación, y CameraX expone `ListenableFuture`
+  de Guava en su API (sin declararlo, Kotlin 2.3 no compila la
+  cámara; con el jar vacío de `listenablefuture` forzado, el dex
+  duplica la clase contra Guava). (5) Corrección exigida por
+  Kotlin 2.3: el ViewModel ahora invoca el constructor de su
+  supertipo (`ViewModel()`); sin eso no compila. (6) Manifiesto:
+  `tools:targetApi` 34→36. Versiones y fuentes primarias: AGP
+  8.13.2/Gradle 8.13/API 36 y Kotlin 2.3 (Android Developers,
+  notas de AGP 8.13 y compatibilidad Kotlin; Kotlin 2.3.0
+  compatible con Gradle 8.13 y AGP hasta 8.13), Billing 9.2.1
+  (guía oficial de migración a Billing 9 y notas de versión:
+  `enablePendingPurchases()` sin argumentos eliminado y
+  equivalente de solo productos únicos, firma nueva de
+  `queryProductDetailsAsync`, `compileSdk` 35+ requerido),
+  páginas de 16 KB (guía oficial de Android: objetivo 35+ debe
+  soportarlas y se verifica con `zipalign -P 16` y alineación ELF
+  0x4000), ML Kit 16.0.1 (notas de versión de ML Kit: soporte de
+  páginas de 16 KB) y Ads 25.5.0 (notas de versión y deprecación
+  de AdMob: 22.x fuera de soporte desde 2026-06-30).
+- Verificado (y cómo): lectura de MAPA-GENERAL.md, de este MAPA en
+  main y en las ramas de los PR #1 a #5, de los cinco PR y sus
+  archivos y de las specs de monetización/Premium antes de tocar
+  código (sin candado ajeno vigente; los cinco PR abiertos y sin
+  fusionar). Build real en la VM del segundo agente con JDK 17
+  (Temurin 17.0.13), SDK Android 36 y build-tools 35/36 instalados
+  en el workspace y Gradle 8.13 oficial (sha256 verificado):
+  `testDebugUnitTest` verde (4/4 pruebas nuevas) y `assembleDebug`
+  verde; el APK declara `targetSdkVersion 36`, pasa
+  `zipalign -v -c -P 16` y sus tres `.so` arm64 alinean a 0x4000.
+  También se compiló una copia de simulación de la fila ya
+  fusionada (PR #1 limpieza de caché + PR #3 errores/límite con
+  su `DailyLimitPolicy` + PR #4 firma opcional + esta migración,
+  resolviendo los traslapes como se indica abajo): build y
+  pruebas verdes. Chequeos estáticos: sin APIs de Billing
+  eliminadas/deprecadas en el código, sin secretos ni IDs reales
+  nuevos (solo los IDs de prueba de Google que ya estaban). El
+  lint **no** se completó: la VM no pudo descargar el artefacto de
+  lint de Google Maven por un fallo TLS del proxy de la VM
+  (PKIX), no por un error del código; queda como gate en la PC de
+  Miguel. Hallazgo honesto: `main` no trae recursos
+  `mipmap/ic_launcher` aunque el manifiesto los referencia, así
+  que un checkout limpio no enlaza recursos; la verificación en
+  VM usó íconos adaptativos temporales **solo en la copia de
+  verificación, fuera de este PR**. El destino de
+  `fix/icono-nuevo` debe decidirse antes de la versión firmada.
+- Pendiente: fusionar en orden #1→#5 y después este #6, con los
+  gates de Miguel entre pasos. Traslapes esperados al fusionar el
+  #6 y cómo resolverlos (verificado compilando la simulación):
+  `PremiumManager` choca con el PR #3 — quedarse con el manejo de
+  errores del PR #3 y aplicar encima los tres cambios de Billing
+  9 (parámetros de compras pendientes, `QueryProductDetailsResult`
+  y `productsList` vía `PremiumPurchaseLogic`); la configuración
+  de build choca con el PR #1 (JUnit al final, zona distinta) y
+  con el PR #4 (firma al principio; bajo Kotlin 2.3 el bloque de
+  firma necesita `import java.util.Properties` y usar
+  `Properties()`, porque `java.util.Properties()` ya no resuelve
+  en el script); `MainActivity` choca en zonas distintas (PR #1
+  limpieza al arrancar, PR #3 guard de Generar, este PR insets
+  tras `setContentView`). Wrapper de Gradle: el jar **no** entró
+  al repo porque la vía de subida del conector solo acepta texto
+  UTF-8 y el jar es binario; paso exacto para Miguel/opencode en
+  su PC: con Gradle 8.13 o Android Studio, correr
+  `gradle wrapper --gradle-version 8.13` en la raíz del proyecto,
+  verificar que aparecen `gradle/wrapper/gradle-wrapper.jar` y
+  `gradlew.bat`, commitearlos en una rama y confirmar que
+  `./gradlew testDebugUnitTest assembleDebug` pasa sin Android
+  Studio. En la VM la tarea `wrapper` llegó a ejecutarse pero su
+  prueba de URL de distribución falló por el proxy TLS de la VM;
+  el jar embebido en la distribución oficial 8.13 se extrajo solo
+  para la copia de verificación. Siguen pendientes de Miguel:
+  alcance instalado en el POCO, gates por PR, prueba de campo y
+  Tomar/Subir, tres datos de firma, destino del ícono y reclutar
+  12 probadores.
+- No probado: nada en la PC ni en el POCO de Miguel. Edge-to-edge
+  real (barras sin tapar botones), cámara y OCR con CameraX 1.4.2
+  y ML Kit 16.0.1, banner/interstitial de Ads 25.5.0, compra y
+  restauración de Premium con Billing 9.2.1, arranque en un
+  dispositivo/emulador de páginas de 16 KB y el lint completo se
+  confirman recién con su PC/POCO tras la fusión. El APK de
+  verificación de la VM llevaba íconos temporales y la dependencia
+  JUnit simulada del PR #1; no es un artefacto para repartir.
+
+### 2026-12-17 — segundo agente (re-resolución de la cadena #2→#6)
+- Hecho: Miguel levantó el 2026-12-17 su freno del 16 («déjame
+  revisarlo antes de continuar») y eligió re-resolver ya aceptando
+  que la punta se mueve; Saul había marcado la re-resolución como
+  siguiente implementación (20:00 del 16). Cadena re-resuelta en
+  orden contra main dd50db4 (PR #1 fusionado el 15), cada rama con
+  historia compartida con su base: #2 sobre main, #3 sobre #2, #4
+  sobre #3, #5 sobre #4, #6 sobre #5. Traslapes resueltos
+  conservando cada tramo: CameraFragment conserva la captura
+  corregida del #2 y la limpieza de caché del #1; MainActivity
+  conserva el límite diario del #3 y los insets edge-to-edge del #6;
+  PremiumManager conserva el manejo de errores del #3 aplicando
+  encima Billing 9 del #6; el bloque de firma del #4 queda en
+  build.gradle.kts junto a Billing 9.2.1 y JUnit. La auditoría de
+  Saul (tramo #5) quedó intacta. Candado puesto al empezar y
+  retirado al cerrar.
+- Verificado (y cómo): fusiones locales simuladas tramo por tramo
+  contra su base actualizada antes de empujar; árbol final de cada
+  tramo comparado contra el árbol verificado en local; lectura en
+  vivo de base, punta y estado fusionable de cada PR al cerrar. La
+  corrección OCR del #2 sobrevive intacta en su árbol.
+- Pendiente: filtro personal de OCR de Miguel sobre la punta nueva
+  del #2 con la misma hoja que falló (el texto para opencode se
+  actualizó a la punta nueva; el anterior quedó muerto por nombre);
+  si pasa, gates por tramo y fusión en orden #2→#6; si no pasa, se
+  corrige sobre la punta nueva con su ejemplo. Gates del #6 en el
+  POCO tras fusionar: barras sin tapar botones, cámara y OCR reales,
+  banner e interstitial, compra y restauración de Premium, arranque
+  sin aviso de páginas de 16 KB y lint completo en PC. Revisión
+  corta de Saul del PR #6. LICENSE del repo (decisión de Miguel).
+  Destino de la rama del ícono y jar del wrapper.
+- No probado: nada se compiló en la VM en esta sesión (decisión de
+  Miguel de revisar antes de que el segundo agente compile su repo
+  en la VM); nada está probado en la PC ni en el POCO de Miguel. La
+  re-resolución no sustituye su filtro OCR: el reclutamiento de
+  probadores sigue en pausa hasta que el filtro pase.
 
 ## Protocolo de relevo (resumen)
 
