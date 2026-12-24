@@ -128,8 +128,23 @@ los demás proyectos.
   estaba en la fila, pero con el nombre calificado que rompe la
   configuración en Kotlin DSL; corregido la noche del 2026-12-19
   con import explícito (ver reporte de esa fecha). Fila vigente:
-  #2→#3→#4→#5→#6→#7→#8. Nada compilado ni probado en PC/POCO
-  en este tramo.
+  #2→#3→#4→#5→#6→#7→#8. La noche del 2026-12-19 el build del
+  #8 quedó **verificado en la PC y el POCO de Miguel** (reportes
+  de opencode pegados por Miguel): 58/58 pruebas y build exitoso
+  sobre la punta `aa04c40`, instalado a las 19:23, arranque sin
+  crash y la excepción «#008 Must be called on the main UI
+  thread» desaparecida del log (el «Ad failed to load: 3» es sin
+  llenado, no fallo); barra de estado legible en claro y oscuro
+  e ícono nuevo visible, verificados en la instalación de las
+  19:15 sobre `f8cf04a` con el código de barra e ícono idéntico
+  en `aa04c40` (la corrección del banner solo tocó el despacho
+  al hilo principal). El OCR sigue **sin verificar**: manda el
+  filtro personal de Miguel sobre `aa04c40` ya instalado.
+- Tramo #9 (2026-12-20, revista 14:30; solo documentos): este
+  tramo asienta en MAPA y README el build verificado de arriba
+  y el siguiente paso vigente. No toca código ni mueve la punta
+  `aa04c40` del #8, que es el build del filtro de Miguel. Fila
+  vigente: #2→#3→#4→#5→#6→#7→#8→#9.
 
 
 ## Siguiente paso
@@ -144,27 +159,34 @@ WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
 
 
-### Siguiente paso vigente (2026-12-19)
+### Siguiente paso vigente (2026-12-20, revista 14:30)
 
-El #8 (punta f8cf04a) ya se instaló en el POCO de Miguel el
-2026-12-19 (58/58 en su PC; barra de estado e ícono verificados;
-banner corregido por hilo principal esa noche, reintento
-pendiente). Miguel hace su filtro personal de OCR sobre ese
-build ya instalado: misma hoja que falló el 2026-12-17 y, si
-puede, la foto del vidrio. Solo si el filtro
-pasa se comparte para revisión de grupo y se retoma el
-reclutamiento; si no pasa, se corrige sobre la punta del #8 con
-su ejemplo. Después del filtro: build de verificación sobre el
-#8, gates por tramo y fusión en orden #2→#3→#4→#5→#6→#7→#8
-(fusionar uno, esperar el reacomodo y limpio del siguiente, luego
-el que sigue). Bloqueos de Miguel que siguen: LICENSE del repo,
-revisión corta de Saul del #6 y del #8, jar del wrapper de
-Gradle, lint completo en su PC y las tres respuestas de firma.
-El destino de la rama del ícono quedó resuelto: absorbida en el
-#8; `fix/icono-nuevo` queda superseded como vehículo y su
-borrado tras la fusión es decisión de Miguel. La decisión
-Tomar/Subir sigue sin tocarse. El «Siguiente paso» de arriba
-(revisión del PR #1) quedó superado por la fusión del #1.
+El #8 (punta `aa04c40`) quedó instalado y verificado en el
+POCO de Miguel la noche del 2026-12-19 (58/58, build exitoso,
+arranque sin crash, excepción #008 desaparecida; barra e
+ícono verificados). El build de verificación del #8 quedó
+cerrado en verde esa noche y no se repite, salvo que Saul
+mueva la punta en su revisión. Sigue el filtro personal de
+OCR de Miguel sobre `aa04c40` ya instalado, en su ventana del
+domingo 2026-12-20 (el orden del día va en la hoja que Miguel
+está revisando): misma hoja que falló el 2026-12-17 y, si
+puede, la foto del vidrio, con su plantilla de 13 puntos.
+Solo si el filtro pasa se comparte para revisión de grupo y
+se retoma el reclutamiento; si no pasa, se corrige sobre la
+punta del #8 con su ejemplo. Tras el veredicto: gates por
+tramo y fusión en orden #2→#3→#4→#5→#6→#7→#8→#9 (fusionar
+uno, esperar el reacomodo y limpio del siguiente, luego el
+que sigue). Saul revisa el #8 y este tramo #9 en su siguiente
+entrada. Bloqueos de Miguel que siguen: LICENSE del repo,
+revisión corta de Saul del #6, jar del wrapper de Gradle,
+lint completo en su PC y las respuestas de firma (ciudad y
+estado, y confirmación del respaldo doble; la llave y las
+contraseñas nunca van a GitHub ni al chat). El destino de la
+rama del ícono quedó resuelto: absorbida en el #8;
+`fix/icono-nuevo` queda superseded como vehículo y su borrado
+tras la fusión es decisión de Miguel. La decisión Tomar/Subir
+sigue sin tocarse. El «Siguiente paso» de arriba (revisión
+del PR #1) quedó superado por la fusión del #1.
 
 ## Pendientes de Miguel
 
@@ -818,6 +840,60 @@ Formato de cada reporte:
   segundo agente ni probado en la PC/POCO de Miguel en esta
   corrección; que el banner se pinte se confirma recién con el
   reintento de opencode en su POCO.
+
+### 2026-12-20 (revista 14:30) — segundo agente (estado: build del #8 verificado)
+- Hecho: tramo #9 solo de documentos, apilado sobre el #8 sin
+  tocar código ni mover su punta `aa04c40`. Asienta el estado
+  real de la noche del 2026-12-19: la corrida de opencode
+  ordenada por Miguel cerró el Proyecto 1 (FotoVenta) en
+  verde. Instalación de las 19:15 sobre `f8cf04a`: arranque
+  sin crash, barra de estado legible en modo claro y oscuro e
+  ícono nuevo visible en el lanzador; el banner no pasó por
+  la excepción #008 (ver reporte anterior). Corrección del
+  banner en la misma rama (punta `aa04c40`) y reintento:
+  58/58 pruebas, build exitoso, instalado a las 19:23,
+  arranque sin crash y la excepción #008 desaparecida del
+  log; el único evento de anuncios fue «Ad failed to load:
+  3» (sin llenado), que no cuenta como fallo. Este tramo
+  actualiza el estado de la cadena, el siguiente paso vigente
+  y la caja de estado del README, y corrige el cuerpo del
+  PR #8 (decía «nada probado» y Properties «sin cambio»).
+  Preparado completo en la revista 20:30 del 2026-12-19; por
+  la guardia del bloque en vivo de esa noche (sin tarjetas),
+  el disparo pasó al domingo. En la revista 08:30 del
+  2026-12-20 la tarjeta de crear la rama venció por tiempo
+  sin aterrizar nada (verificado en vivo: la rama no
+  existía); esta revista 14:30 redisparó la secuencia
+  completa, con candado puesto y retirado en esta rama.
+- Verificado (y cómo): evidencia primaria leída en la revista
+  20:30: los dos reportes de opencode pegados por Miguel en
+  el chat principal (instalación 19:15 y Proyecto 1 «pasa»
+  sobre `aa04c40`) y el MAPA y README completos en la punta
+  del #8. PR #8 leído en vivo en la revista: abierto, limpio
+  contra el #7 (`812fc27`), punta `aa04c40`, 0 revisiones y
+  0 comentarios, reverificado en vivo en la revista 14:30
+  del 2026-12-20 (limpio, MAPA blob `b2623094` intacto, sin
+  candado vigente); MAPA-GENERAL sin entrada nueva de Saul
+  (main `a269ec1`, corrección del 2026-12-18 20:00; sin
+  entrada de las 20:00 del 19 ni de las 08:00 o 14:00 del
+  20 al chequeo).
+  El diff de este tramo es solo MAPA.md y README.md contra
+  `aa04c40`, así que la app del filtro de Miguel no cambia.
+- Pendiente: filtro personal de OCR de Miguel sobre
+  `aa04c40` (domingo 2026-12-20, hoja del 17 y foto del
+  vidrio si puede); si pasa, gates por tramo y fusión en
+  orden #2→#9 por Miguel; si no pasa, corrección sobre el
+  #8 con su ejemplo. Revisión de Saul del #8 y de este
+  tramo en su siguiente entrada. Bloqueos de Miguel:
+  LICENSE, jar del wrapper, lint completo, respuestas de
+  firma y borrado de `fix/icono-nuevo` tras la fusión.
+- No probado: el OCR en este build (sigue sin verificar
+  hasta el filtro de Miguel); el banner pintado con llenado
+  real de anuncios (solo se verificó que la excepción
+  desapareció; el sin llenado de prueba no pinta banner);
+  el flujo completo de 3 fotos y el envío por WhatsApp sobre
+  `aa04c40` no constan en los reportes de la noche. Nada
+  compilado en la VM del segundo agente en este tramo.
 
 ## Notas de revisión
 
