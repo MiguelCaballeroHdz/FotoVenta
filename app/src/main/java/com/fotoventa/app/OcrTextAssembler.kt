@@ -27,8 +27,22 @@ object OcrTextAssembler {
         val centerY: Int get() = (top + bottom) / 2
     }
 
-    /** Resultado: texto armado y confianza promedio ponderada por caracteres. */
-    data class Assembled(val text: String, val confidence: Float)
+    /**
+     * Resultado: texto armado, confianza promedio ponderada por
+     * caracteres y los rangos (en el texto final) de las líneas que
+     * el reconocedor leyó con baja confianza. Esos rangos se marcan
+     * en la pantalla de revisión para que el usuario sepa qué
+     * renglones revisar con cuidado (corrección POCO 2026-12-17).
+     */
+    data class Assembled(
+        val text: String,
+        val confidence: Float,
+        val rangosDudosos: List<IntRange> = emptyList()
+    )
+
+    // Bajo esta confianza una línea se considera dudosa (la misma
+    // franja que la pantalla ya usaba para avisar «lectura dudosa»).
+    private const val CONFIANZA_DUDOSA = 0.70f
 
     fun assemble(lines: List<Line>): Assembled {
         val limpias = lines
@@ -38,11 +52,11 @@ object OcrTextAssembler {
 
         val renglones = agruparEnRenglones(limpias)
         val texto = StringBuilder()
+        val rangosDudosos = mutableListOf<IntRange>()
         var anterior: String? = null
         for (renglon in renglones) {
-            val linea = renglon.sortedBy { it.left }
-                .joinToString(" ") { it.text }
-                .trim()
+            val segmentos = renglon.sortedBy { it.left }
+            val linea = segmentos.joinToString(" ") { it.text }.trim()
             if (linea.isEmpty()) continue
             val prev = anterior
             if (prev != null) {
@@ -50,15 +64,33 @@ object OcrTextAssembler {
                 // sin espacio ni guion ("transmi-" + "sión" → "transmisión").
                 if (prev.endsWith("-") && linea.firstOrNull()?.isLowerCase() == true) {
                     texto.setLength(texto.length - 1)
+                    // El guion borrado acorta el último rango dudoso si
+                    // lo incluía, para que siga apuntando a su palabra.
+                    val ultimo = rangosDudosos.lastOrNull()
+                    if (ultimo != null && ultimo.last >= texto.length) {
+                        rangosDudosos[rangosDudosos.lastIndex] =
+                            ultimo.first..(ultimo.last - 1)
+                    }
                 } else {
                     texto.append("\n")
                 }
+            }
+            // Cada segmento conserva su rango en el texto final; los de
+            // baja confianza se anotan como dudosos.
+            var desplazamiento = texto.length
+            for (segmento in segmentos) {
+                if (segmento.text.isEmpty()) continue
+                val fin = desplazamiento + segmento.text.length - 1
+                if (segmento.confidence > 0f && segmento.confidence < CONFIANZA_DUDOSA) {
+                    rangosDudosos += desplazamiento..fin
+                }
+                desplazamiento = fin + 2 // el espacio que une segmentos
             }
             texto.append(linea)
             anterior = linea
         }
 
-        return Assembled(texto.toString().trim(), confianzaPromedio(limpias))
+        return Assembled(texto.toString().trim(), confianzaPromedio(limpias), rangosDudosos)
     }
 
     /**
