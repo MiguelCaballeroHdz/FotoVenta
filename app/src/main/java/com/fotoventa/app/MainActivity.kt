@@ -1,10 +1,12 @@
 package com.fotoventa.app
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -61,6 +63,18 @@ class MainActivity : AppCompatActivity() {
      * sin rediseñar ninguna pantalla.
      */
     private fun applySystemBarInsets() {
+        // Edge-to-edge (target 36): sin fijar la apariencia, en modo
+        // claro los iconos de la barra de estado salen blancos sobre
+        // fondo claro y no se distinguen (hallazgo en el POCO de
+        // Miguel, 2026-12-18). Iconos oscuros en claro, claros en
+        // oscuro, según el modo vigente; al cambiar el modo la
+        // actividad se recrea y esto se reaplica.
+        val nightMode = resources.configuration.uiMode and
+            Configuration.UI_MODE_NIGHT_MASK
+        val lightBars = nightMode != Configuration.UI_MODE_NIGHT_YES
+        val controller = WindowCompat.getInsetsController(window, binding.root)
+        controller.isAppearanceLightStatusBars = lightBars
+        controller.isAppearanceLightNavigationBars = lightBars
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or
@@ -73,11 +87,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshAdsVisibility() {
-        if (premiumManager.isPremium()) {
-            binding.adBanner.visibility = View.GONE
-        } else {
-            binding.adBanner.visibility = View.VISIBLE
-            adManager.loadBanner(binding.adBanner)
+        // Los callbacks de Billing (conexión lista, compra confirmada)
+        // llegan en un hilo de fondo, y tocar la vista o cargar el
+        // banner fuera del hilo principal truena en AdMob («#008 Must
+        // be called on the main UI thread», hallazgo 2026-12-19).
+        // runOnUiThread corre de inmediato si ya estamos en el hilo
+        // principal y despacha si no.
+        runOnUiThread {
+            if (premiumManager.isPremium()) {
+                binding.adBanner.visibility = View.GONE
+            } else {
+                binding.adBanner.visibility = View.VISIBLE
+                adManager.loadBanner(binding.adBanner)
+            }
         }
     }
 

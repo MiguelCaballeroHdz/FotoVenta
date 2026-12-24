@@ -2,6 +2,7 @@ package com.fotoventa.app
 
 import android.app.Activity
 import android.content.Context
+import android.os.Looper
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
@@ -32,7 +33,26 @@ class AdManager(private val context: Context) {
     }
 
     fun loadBanner(adView: AdView) {
-        adView.adUnitId = TEST_BANNER_ID
+        // loadAd exige el hilo principal: si el llamado viene de un
+        // callback en segundo plano (Billing avisa así), AdMob truena
+        // con «#008 Must be called on the main UI thread» y el banner
+        // nunca se pinta (hallazgo en el POCO de Miguel, 2026-12-19).
+        // Se despacha al hilo principal siempre que haga falta.
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            loadBannerOnMain(adView)
+        } else {
+            adView.post { loadBannerOnMain(adView) }
+        }
+    }
+
+    private fun loadBannerOnMain(adView: AdView) {
+        // El adUnitId ya viene en activity_main.xml: AdView solo acepta
+        // fijarlo una vez y reasignarlo truena al arrancar (arreglo
+        // local de opencode del 2026-12-18, aterrizado en la fila).
+        // Solo se fija aquí si el layout no trajera ninguno.
+        if (adView.adUnitId.isNullOrBlank()) {
+            adView.adUnitId = TEST_BANNER_ID
+        }
         adView.loadAd(AdRequest.Builder().build())
     }
 
