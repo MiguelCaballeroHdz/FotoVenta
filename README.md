@@ -85,4 +85,13 @@ Miguel decida, fuera de GitHub.
 
 ## Estado
 
-Ver [ESTADO.md](ESTADO.md). Al 9 de noviembre de 2026: specs escritas, código aún no empezado. Siguiente paso: Slice 1, flujo de 3 fotos sin OCR ni ads.
+Al 2026-12-20: fila de fusión #2→#9 en revisión (sin
+fusionar); el #9 es solo documentos. El build del #8 (punta
+aa04c40) quedó verificado en la PC y el POCO de Miguel:
+58/58 pruebas, build exitoso, instalado, arranque sin crash,
+excepción del banner desaparecida, barra de estado legible
+en claro y oscuro e ícono nuevo visible. Siguiente paso:
+filtro personal de OCR de Miguel sobre ese build ya
+instalado (domingo 2026-12-20); tras su veredicto, gates por
+tramo y fusión en orden #2→#9. Detalle y reportes en
+[MAPA.md](MAPA.md).

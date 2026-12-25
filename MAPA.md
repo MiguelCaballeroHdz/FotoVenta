@@ -1,5 +1,7 @@
 # MAPA — FotoVenta
 
+
+
 ## Adenda tramo #3 (2026-12-17)
 
 - Tramo #3 (este PR): errores y límite diario — el contador diario no
@@ -85,7 +87,8 @@ los demás proyectos.
 - App funcional en el POCO de Miguel (verificado 2026-11-28). Bloque 1
   cerrado.
 - Ícono nuevo aprobado (cámara + silueta de auto + $ dorado) y construido
-  en la rama `fix/icono-nuevo`, **sin fusionar**.
+  en la rama `fix/icono-nuevo`, **sin fusionar** (absorbido en el
+  tramo #8 el 2026-12-19; ver reporte de esa fecha).
 - **Flujo completo de 3 fotos sin probar** todavía.
 - Paquete seguro (2026-12-11, segundo agente) en la rama
   `segundo-agente/paquete-seguro-2026-12-11`, PR #1 abierto y **sin
@@ -117,6 +120,31 @@ los demás proyectos.
   y aviso de anuncio incompleto antes de generar y de enviar.
   Fila vigente: #2→#3→#4→#5→#6→#7. Pruebas nuevas escritas, sin
   correr en PC/POCO; nada probado en PC/POCO.
+- Tramo #8 (2026-12-19, revista 14:30): aterrizan en la fila los
+  arreglos que opencode aplicó en local para instalar el #7 el
+  2026-12-18 (banner sin reasignar adUnitId; íconos launcher
+  adaptativos absorbidos de `fix/icono-nuevo`) y la corrección de
+  la barra de estado en modo claro. El arreglo de Properties ya
+  estaba en la fila, pero con el nombre calificado que rompe la
+  configuración en Kotlin DSL; corregido la noche del 2026-12-19
+  con import explícito (ver reporte de esa fecha). Fila vigente:
+  #2→#3→#4→#5→#6→#7→#8. La noche del 2026-12-19 el build del
+  #8 quedó **verificado en la PC y el POCO de Miguel** (reportes
+  de opencode pegados por Miguel): 58/58 pruebas y build exitoso
+  sobre la punta `aa04c40`, instalado a las 19:23, arranque sin
+  crash y la excepción «#008 Must be called on the main UI
+  thread» desaparecida del log (el «Ad failed to load: 3» es sin
+  llenado, no fallo); barra de estado legible en claro y oscuro
+  e ícono nuevo visible, verificados en la instalación de las
+  19:15 sobre `f8cf04a` con el código de barra e ícono idéntico
+  en `aa04c40` (la corrección del banner solo tocó el despacho
+  al hilo principal). El OCR sigue **sin verificar**: manda el
+  filtro personal de Miguel sobre `aa04c40` ya instalado.
+- Tramo #9 (2026-12-20, revista 14:30; solo documentos): este
+  tramo asienta en MAPA y README el build verificado de arriba
+  y el siguiente paso vigente. No toca código ni mueve la punta
+  `aa04c40` del #8, que es el build del filtro de Miguel. Fila
+  vigente: #2→#3→#4→#5→#6→#7→#8→#9.
 
 
 ## Siguiente paso
@@ -131,25 +159,34 @@ WhatsApp). Reportar: pruebas pasaron/fallaron, build pasó/falló, flujo
 1 foto sí/no, OCR sí/no, WhatsApp sí/no, decisión A/B/C.
 
 
-### Siguiente paso vigente (2026-12-17)
+### Siguiente paso vigente (2026-12-20, revista 14:30)
 
-Miguel hace su filtro personal de OCR sobre la punta del tramo #7
-(texto literal y revisión editable): empaqueta e instala en su POCO
-y prueba con la misma hoja que falló el 2026-12-14 y con la foto del
-vidrio del 2026-12-17 (letras como son, renglones dudosos marcados,
-sugerencias que él aplica, teléfono solo si confirma usarlo, aviso
-si el anuncio sale incompleto, precio/kilometraje/año/WhatsApp sin
-cruces, frases entendibles en orden, luz mala y enfoque al tocar).
-Solo si pasa su filtro se comparte para revisión de grupo y se
-retoma el reclutamiento de probadores; si no pasa, se corrige sobre
-la punta del #7 con su ejemplo. Después del filtro: gates por tramo
-y fusión en orden #2→#3→#4→#5→#6→#7 (fusionar uno, esperar el
-reacomodo y limpio del siguiente, luego el que sigue). Bloqueos de
-Miguel que siguen: LICENSE del repo, revisión corta de Saul del #6,
-destino de la rama del ícono, jar del wrapper de Gradle, lint
-completo en su PC y las tres respuestas de firma. La decisión
-Tomar/Subir sigue sin tocarse. El «Siguiente paso» de arriba
-(revisión del PR #1) quedó superado por la fusión del #1.
+El #8 (punta `aa04c40`) quedó instalado y verificado en el
+POCO de Miguel la noche del 2026-12-19 (58/58, build exitoso,
+arranque sin crash, excepción #008 desaparecida; barra e
+ícono verificados). El build de verificación del #8 quedó
+cerrado en verde esa noche y no se repite, salvo que Saul
+mueva la punta en su revisión. Sigue el filtro personal de
+OCR de Miguel sobre `aa04c40` ya instalado, en su ventana del
+domingo 2026-12-20 (el orden del día va en la hoja que Miguel
+está revisando): misma hoja que falló el 2026-12-17 y, si
+puede, la foto del vidrio, con su plantilla de 13 puntos.
+Solo si el filtro pasa se comparte para revisión de grupo y
+se retoma el reclutamiento; si no pasa, se corrige sobre la
+punta del #8 con su ejemplo. Tras el veredicto: gates por
+tramo y fusión en orden #2→#3→#4→#5→#6→#7→#8→#9 (fusionar
+uno, esperar el reacomodo y limpio del siguiente, luego el
+que sigue). Saul revisa el #8 y este tramo #9 en su siguiente
+entrada. Bloqueos de Miguel que siguen: LICENSE del repo,
+revisión corta de Saul del #6, jar del wrapper de Gradle,
+lint completo en su PC y las respuestas de firma (ciudad y
+estado, y confirmación del respaldo doble; la llave y las
+contraseñas nunca van a GitHub ni al chat). El destino de la
+rama del ícono quedó resuelto: absorbida en el #8;
+`fix/icono-nuevo` queda superseded como vehículo y su borrado
+tras la fusión es decisión de Miguel. La decisión Tomar/Subir
+sigue sin tocarse. El «Siguiente paso» de arriba (revisión
+del PR #1) quedó superado por la fusión del #1.
 
 ## Pendientes de Miguel
 
@@ -643,6 +680,220 @@ Formato de cada reporte:
   salga como es, las marcas, las sugerencias, la confirmación del
   teléfono y el aviso de incompleto se confirman recién en su
   filtro personal.
+
+### 2026-12-19 — segundo agente (tramo #8: arreglos locales + barra de estado)
+- Hecho: tramo nuevo apilado sobre la punta del #7, atendiendo el
+  encargo vigente de Saul (revisión 2026-12-18 20:00): meter en la
+  fila los 3 arreglos locales con los que opencode instaló el #7
+  en el POCO de Miguel (58/58, arranque sin crash) y corregir la
+  barra de estado blanca con iconos blancos en modo claro.
+  Candado puesto al empezar y retirado al cerrar. (1) Banner:
+  `loadBanner` ya no reasigna `adUnitId` (ya viene en
+  `activity_main.xml`; AdView solo acepta fijarlo una vez y
+  reasignarlo truena al arrancar); solo lo fija si el layout no
+  trajera ninguno. (2) Íconos launcher: absorbidos los 4 archivos
+  del ícono aprobado por Miguel desde `fix/icono-nuevo`
+  (83a1d16), blobs idénticos (`ic_launcher_foreground` 94d29fb,
+  `ic_launcher`/`ic_launcher_round` a8a8fa5, fondo a0b5753); con
+  minSdk 26 los adaptativos de `mipmap-anydpi-v26` bastan y un
+  checkout limpio ya enlaza los recursos que el manifiesto
+  referencia. La rama `fix/icono-nuevo` queda superseded como
+  vehículo: no fusionarla aparte. (3) Properties: verificado que
+  ya estaba en la fila (`java.util.Properties` calificado en
+  `app/build.gradle.kts` desde la re-resolución del #6); sin
+  cambio. (4) Barra de estado: la actividad fija la apariencia
+  de iconos según el modo (oscuros en claro, claros en oscuro)
+  con el controlador de insets, junto a los insets edge-to-edge
+  del #6. No se tocó Tomar/Subir, SPEC-01, SPEC-03 ni SPEC-05.
+- Verificado (y cómo): lectura de MAPA-GENERAL (sin entrada nueva
+  de Saul el 2026-12-19 14:00; guardia de sábado con reporte a
+  las 20:00), de este MAPA y del código en la punta del #7
+  (812fc27, limpio contra el #6 verificado en vivo el
+  2026-12-19 ~14:35 CST); fila #2→#7 sin movimientos desde la
+  marca de las 08:50. Íconos comparados blob a blob contra
+  `fix/icono-nuevo` (idénticos) y XML bien formado; manifiesto
+  contra recursos: `@mipmap/ic_launcher` y
+  `@mipmap/ic_launcher_round` ahora resuelven, y el fondo
+  `@color/ic_launcher_background` existe. Chequeo estático:
+  llaves y paréntesis balanceados en los dos archivos Kotlin
+  tocados; el banner del layout y el de `AdManager` nombran el
+  mismo ID de prueba. Preflight de build: la cadena ya compiló e
+  instaló en el POCO de Miguel (no es primer build); el tramo no
+  agrega dependencias; settings, AndroidX y versiones como en el
+  #6; el jar del wrapper sigue ausente (binario, lo genera Miguel
+  con Gradle 8.13 en su PC).
+- Pendiente: el filtro personal de OCR de Miguel sobre lo ya
+  instalado (sin reinstalar); tras su veredicto, build de
+  verificación sobre el #8 en su PC (pruebas completas, barra de
+  estado en claro y oscuro, banner sin crash al arrancar) y
+  gates por tramo antes de fusionar en orden #2→#8. Saul revisa
+  el #8 en su siguiente entrada. Siguen de Miguel: LICENSE,
+  revisión corta de Saul del #6, jar del wrapper, lint completo,
+  respuestas de firma y el borrado de `fix/icono-nuevo` tras la
+  fusión.
+- No probado: el build y las pruebas automáticas **no se
+  corrieron** en la VM del segundo agente (sin Java ni SDK de
+  Android ahí y sin ejecutar código del repo en ese entorno); la
+  verificación fue por lectura, comparación de blobs y chequeos
+  estáticos. Nada nuevo está probado en la PC ni en el POCO de
+  Miguel: que la barra se vea bien en claro y que el banner no
+  truene se confirman recién en su build de verificación. El OCR
+  sigue sin verificar: manda su filtro personal.
+
+### 2026-12-19 (noche) — segundo agente (corrección Gradle en el tramo #8)
+- Hecho: corrección urgente sobre la misma rama del PR #8 tras el
+  reporte de opencode en la PC de Miguel (2026-12-19 19:09 CST,
+  punta 0e604980 verificada por opencode): el proyecto ni
+  configuraba. Error exacto: `app/build.gradle.kts:13:31:
+  Unresolved reference: util` en `java.util.Properties()`, con
+  cascada en las líneas 18-19 (`Unresolved reference: it`); sin
+  pruebas corridas ni build generado. Causa: en Kotlin DSL,
+  `java` se resuelve como la extensión de Java del proyecto, no
+  como el paquete `java.util`. Corrección: import explícito
+  `java.util.Properties` en la cabecera y `Properties()` sin
+  calificar; el comportamiento de firma no cambia
+  (`keystore.properties` local opcional, sin secretos en el
+  repo). Candado puesto al empezar y retirado al cerrar. Queda
+  corregida la afirmación del reporte del tramo #8 de esta
+  tarde: el arreglo local de Properties que opencode aplicó en
+  la PC de Miguel no era el `java.util.Properties` calificado
+  que viajaba en la fila desde el #6; ese calificado era el
+  defecto. Barrido del mismo patrón: `settings.gradle.kts` y el
+  `build.gradle.kts` raíz no usan `java.*` calificado; en
+  `app/build.gradle.kts` el único uso era la línea 13.
+- Verificado (y cómo): lectura de MAPA-GENERAL y de este MAPA
+  completo (incluido el reporte del tramo #8) antes de tocar;
+  PR #8 leído en vivo antes de corregir (base
+  `segundo-agente/ocr-literal-revision-2026-12-17` 812fc27,
+  punta 0e604980, limpio). Chequeo estático tras la corrección:
+  el script ya no contiene `java.util.Properties()` calificado
+  en código (solo el import), llaves y paréntesis balanceados,
+  y el bloque de firma conserva la misma lógica opcional. Árbol
+  remoto comparado contra el local al cerrar.
+- Pendiente: el reintento de opencode en la PC de Miguel
+  (fetch, checkout de esta rama, confirmar la punta nueva,
+  `testDebugUnitTest` + `assembleDebug` con conteo, sin
+  instalar hasta que Miguel corra su filtro OCR sobre lo ya
+  instalado). Siguen igual: filtro personal de Miguel, gates
+  por tramo, fusión en orden #2→#8 tras su veredicto, revisión
+  de Saul del #8, LICENSE, jar del wrapper, lint completo y
+  respuestas de firma.
+- No probado: nada compilado contra Android en la VM del
+  segundo agente ni probado en la PC/POCO de Miguel en esta
+  corrección; que el proyecto configure y compile se confirma
+  recién con el reintento de opencode en su PC.
+
+### 2026-12-19 (noche) — segundo agente (corrección del banner: hilo principal)
+- Hecho: corrección sobre la misma rama del PR #8 tras la
+  instalación y verificación de opencode en el POCO de Miguel
+  (2026-12-19 19:19 CST, punta f8cf04a): pasaron arranque sin
+  crash, barra de estado legible en claro y oscuro e ícono nuevo
+  visible, y ya no aparece el error de reasignar adUnitId; el
+  banner NO pasó. Evidencia exacta: `IllegalStateException:
+  #008 Must be called on the main UI thread` en
+  `BaseAdView.loadAd` ← `AdManager.loadBanner` (AdManager.kt:42)
+  ← `MainActivity.refreshAdsVisibility` (MainActivity.kt:94) ←
+  lambda de `onCreate` (MainActivity.kt:45) ←
+  `PremiumManager.onBillingSetupFinished` (PremiumManager.kt:79),
+  que corre en hilo de fondo; Billing se traga la excepción y el
+  banner nunca se pinta. Causa: el callback de Billing dispara
+  `refreshAdsVisibility` fuera del hilo principal y `loadAd`
+  (como todo toque a la vista) exige ese hilo. Corrección con
+  doble blindaje: (1) `refreshAdsVisibility` despacha con
+  `runOnUiThread` (corre de inmediato si ya está en el hilo
+  principal), cubriendo los tres caminos que la llaman —la
+  directa de `onCreate`, la de conexión lista de Billing y la de
+  compra confirmada—; (2) `AdManager.loadBanner` verifica el
+  hilo y, si no es el principal, despacha con `adView.post` al
+  cuerpo real `loadBannerOnMain`. No cambia la visibilidad
+  Premium (Premium oculta el banner, gratis lo muestra) ni se
+  reasigna adUnitId (sigue fijándose solo si el layout no trae
+  ninguno). Los «Ad failed to load : 3» del log son sin llenado
+  (anuncios de prueba/red) y no son el bug: no se trataron como
+  fallo. Candado puesto al empezar y retirado al cerrar.
+- Verificado (y cómo): lectura de MAPA-GENERAL y de este MAPA
+  completo (reporte del tramo #8 y corrección de Gradle de hoy)
+  antes de tocar; PR #8 leído en vivo (base
+  `segundo-agente/ocr-literal-revision-2026-12-17` 812fc27,
+  punta f8cf04a). Barrido de caminos: `loadBanner` solo se llama
+  desde `refreshAdsVisibility`, `loadAd` solo existe en
+  `AdManager`, y `refreshAdsVisibility` solo se dispara desde
+  `onCreate` y los callbacks de `PremiumManager` (conexión lista
+  y compra confirmada); el aviso de error de compra ya usaba
+  `runOnUiThread`. Chequeo estático tras la corrección: un solo
+  `loadAd` en el cuerpo despachado al hilo principal, llaves y
+  paréntesis balanceados en los dos archivos Kotlin tocados, ID
+  de prueba intacto. Prueba unitaria nueva: no se agregó; el
+  despacho de hilo depende del Looper de Android y las 58
+  pruebas del proyecto son de lógica pura sin montar Android;
+  la verificación queda estática hasta el reintento en PC/POCO.
+  Árbol remoto comparado contra el local al cerrar.
+- Pendiente: el reintento de opencode en la PC/POCO de Miguel
+  (fetch, checkout de esta rama, confirmar la punta nueva,
+  pruebas con conteo, compilar, instalar y verificar que la
+  excepción #008 desapareció del log y el banner carga o reporta
+  solo sin llenado). Siguen igual: filtro personal de OCR de
+  Miguel, gates por tramo, fusión en orden #2→#8 tras su
+  veredicto, revisión de Saul del #8, LICENSE, jar del wrapper,
+  lint completo y respuestas de firma.
+- No probado: nada compilado contra Android en la VM del
+  segundo agente ni probado en la PC/POCO de Miguel en esta
+  corrección; que el banner se pinte se confirma recién con el
+  reintento de opencode en su POCO.
+
+### 2026-12-20 (revista 14:30) — segundo agente (estado: build del #8 verificado)
+- Hecho: tramo #9 solo de documentos, apilado sobre el #8 sin
+  tocar código ni mover su punta `aa04c40`. Asienta el estado
+  real de la noche del 2026-12-19: la corrida de opencode
+  ordenada por Miguel cerró el Proyecto 1 (FotoVenta) en
+  verde. Instalación de las 19:15 sobre `f8cf04a`: arranque
+  sin crash, barra de estado legible en modo claro y oscuro e
+  ícono nuevo visible en el lanzador; el banner no pasó por
+  la excepción #008 (ver reporte anterior). Corrección del
+  banner en la misma rama (punta `aa04c40`) y reintento:
+  58/58 pruebas, build exitoso, instalado a las 19:23,
+  arranque sin crash y la excepción #008 desaparecida del
+  log; el único evento de anuncios fue «Ad failed to load:
+  3» (sin llenado), que no cuenta como fallo. Este tramo
+  actualiza el estado de la cadena, el siguiente paso vigente
+  y la caja de estado del README, y corrige el cuerpo del
+  PR #8 (decía «nada probado» y Properties «sin cambio»).
+  Preparado completo en la revista 20:30 del 2026-12-19; por
+  la guardia del bloque en vivo de esa noche (sin tarjetas),
+  el disparo pasó al domingo. En la revista 08:30 del
+  2026-12-20 la tarjeta de crear la rama venció por tiempo
+  sin aterrizar nada (verificado en vivo: la rama no
+  existía); esta revista 14:30 redisparó la secuencia
+  completa, con candado puesto y retirado en esta rama.
+- Verificado (y cómo): evidencia primaria leída en la revista
+  20:30: los dos reportes de opencode pegados por Miguel en
+  el chat principal (instalación 19:15 y Proyecto 1 «pasa»
+  sobre `aa04c40`) y el MAPA y README completos en la punta
+  del #8. PR #8 leído en vivo en la revista: abierto, limpio
+  contra el #7 (`812fc27`), punta `aa04c40`, 0 revisiones y
+  0 comentarios, reverificado en vivo en la revista 14:30
+  del 2026-12-20 (limpio, MAPA blob `b2623094` intacto, sin
+  candado vigente); MAPA-GENERAL sin entrada nueva de Saul
+  (main `a269ec1`, corrección del 2026-12-18 20:00; sin
+  entrada de las 20:00 del 19 ni de las 08:00 o 14:00 del
+  20 al chequeo).
+  El diff de este tramo es solo MAPA.md y README.md contra
+  `aa04c40`, así que la app del filtro de Miguel no cambia.
+- Pendiente: filtro personal de OCR de Miguel sobre
+  `aa04c40` (domingo 2026-12-20, hoja del 17 y foto del
+  vidrio si puede); si pasa, gates por tramo y fusión en
+  orden #2→#9 por Miguel; si no pasa, corrección sobre el
+  #8 con su ejemplo. Revisión de Saul del #8 y de este
+  tramo en su siguiente entrada. Bloqueos de Miguel:
+  LICENSE, jar del wrapper, lint completo, respuestas de
+  firma y borrado de `fix/icono-nuevo` tras la fusión.
+- No probado: el OCR en este build (sigue sin verificar
+  hasta el filtro de Miguel); el banner pintado con llenado
+  real de anuncios (solo se verificó que la excepción
+  desapareció; el sin llenado de prueba no pinta banner);
+  el flujo completo de 3 fotos y el envío por WhatsApp sobre
+  `aa04c40` no constan en los reportes de la noche. Nada
+  compilado en la VM del segundo agente en este tramo.
 
 ## Notas de revisión
 
