@@ -1,5 +1,23 @@
 # MAPA — FotoVenta
 
+## Estado vigente (2026-12-25)
+
+- La fila completa ya está en `main`: Miguel fusionó #2→#7 la noche
+  del 2026-12-23, #8 y #9 cayeron en la rama lateral del #7
+  (`segundo-agente/ocr-literal-revision-2026-12-17`) y el PR #10 de
+  rescate, con exactamente #8+#9 y sin contenido nuevo, lo fusionó
+  Miguel el 2026-12-25 10:10 CST. `main` quedó en `3e5c71a`, sin PR
+  abiertos y con la rama lateral del #7 ya borrada (verificado en
+  vivo el 2026-12-25 ~13:02 CST). FotoVenta ya no espera ninguna
+  fusión; las secciones de abajo con fila #2→#9 pendiente quedan
+  como historia.
+- Sigue como estaba: filtro personal de OCR de Miguel sobre
+  `aa04c40` pendiente, sin probadores hasta su veredicto; decisión
+  LICENSE, firma, jar del wrapper, lint completo y revisión corta
+  de Saul del #6 siguen de Miguel/Saul.
+- Candado de esta actualización puesto al empezar y retirado al
+  cerrar en este mismo tramo docs.
+
 
 
 ## Adenda tramo #3 (2026-12-17)
